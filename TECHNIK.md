@@ -1,0 +1,118 @@
+# SysDash: Technik und Entscheidungen
+
+## 1. Architektur im Überblick
+
+```
+Browser                               Next.js-Server                     Externe APIs
+-------                               --------------                     ------------
+page.tsx (Server Component)  <------  rendert HTML bei jedem Aufruf
+  Header        (Server)              getTransportStatus()  -----------> transport.opendata.ch
+  SystemGrid    (Client)              Fallback im Speicher
+    SystemForm  (Client)  -- POST --> /api/systems (validiert, vergibt id)
+  TransportPanel (Server)
+  LivePanel     (Client)  -- GET  --> /api/weather (Key aus .env.local) -> OpenWeatherMap
+  LivePanel     (Client)  -- GET  --> /api/metar                       -> aviationweather.gov
+  AutoRefresh   (Client)  router.refresh() alle 60 s
+```
+
+**Grundsatz:** Standard ist die Server Component. `"use client"` nur dort, wo State, Events oder Browser-APIs nötig sind (Suche, Formular, Refresh, localStorage).
+
+## 2. Ordnerstruktur und Verantwortung
+
+| Ordner | Verantwortung | Enthält React? |
+|---|---|---|
+| `app/` | Seiten und Server-Routen | ja (Seiten) |
+| `components/` | Darstellung: State halten, Logik aufrufen, anzeigen | ja |
+| `lib/` | Reine Logik und API-Schichten | nein |
+| `data/` | Mock-Daten mit Typ `System` | nein |
+
+## 3. Status ableiten statt speichern
+
+`lib/status.ts` enthält die vorgegebene reine Funktion `getStatus(value, limits)`.
+
+- `type Status = "ok" | "warn" | "crit"` ist ein **Union-Typ**.
+- `Limits` hat vier optionale Grenzen. Eine nicht gesetzte Seite wird ignoriert. So deckt eine Funktion „nur oben“ (CPU), „nur unten“ (Uptime) und „beidseitig“ (Temperatur) ab.
+- Der Status wird bei jedem Rendern **berechnet** und nie in den Daten gespeichert.
+- **Vollständige Behandlung der Union:** Alle Zuordnungen nutzen `Record<Status, ...>` (z. B. `statusStyle` in `Tile.tsx`, `overallText` in `Header.tsx`, `severity` in `status.ts`). Fehlt ein Status, meldet `tsc` einen Fehler.
+
+## 4. Filtern und Sortieren
+
+`lib/systemLogic.ts` enthält nur reine Funktionen (kein React, kein JSX, keine Mutation):
+
+| Funktion | Zweck |
+|---|---|
+| `filterSystems(rows, query)` | Filter nach Name, ohne Gross-/Kleinschreibung |
+| `sortSystems(rows, key)` | Sortierung nach Schwere, Name oder Wert |
+| `visibleSystems(rows, query, key)` | Zuerst filtern, dann sortieren |
+| `parseSortKey(raw)` | URL-Wert prüfen, unbekannte Werte fallen auf den Standard zurück |
+| `buildSearch(query, sort)` | Zustand in Query-Parameter umwandeln |
+| `splitMatch(title, query)` | Titel in Teile vor, im und nach dem Treffer zerlegen |
+
+`lib/sortBy.ts` ist ein **generischer** Helfer `sortBy<T>(items, ...criteria)`. Er gibt immer eine neue Liste zurück (`[...items]`), unterstützt mehrere Kriterien (bei Gleichstand entscheidet das nächste) und wird sowohl für Systeme als auch für ÖV-Abfahrten verwendet.
+
+`SystemGrid.tsx` hält nur State und ruft diese Funktionen auf. Die sichtbare Liste wird beim Rendern **abgeleitet**, es gibt keine zweite State-Variable dafür. Suche und Sortierung stehen in der URL (`?q=...&sort=...`) und überstehen einen Reload.
+
+## 5. Datenquellen
+
+| Quelle | Format | Key | Schicht | Zugriff |
+|---|---|---|---|---|
+| OpenWeatherMap | JSON | ja | `lib/weather.ts` | Browser fragt `/api/weather`, Server ruft OWM mit Key |
+| aviationweather.gov METAR LSZH | XML | nein | `lib/metar.ts` | Browser fragt `/api/metar` (Server-Proxy wegen CORS), Parsing mit `DOMParser` im Browser |
+| transport.opendata.ch | JSON | nein | `lib/transport.ts` | Server ruft die API direkt beim Rendern |
+
+**Tolerant Reader:** Jede Schicht liest nur die benötigten Felder, prüft jeden Wert (`typeof`, `Number.isFinite`) und überspringt fehlende Werte. Eine unvollständige Antwort erzeugt weniger Kacheln, aber nie einen Absturz.
+
+## 6. Robustheit und Fehlertoleranz
+
+| Mechanismus | Wo |
+|---|---|
+| Timeout (5 bis 8 s) mit `AbortSignal.timeout` | alle Server-Fetches |
+| `res.ok` prüfen, 429 gesondert melden | API-Routen und `LivePanel` |
+| Fehler loggen (`console.error`) und sauber antworten (502/504) | API-Routen, `transport.ts`, `LivePanel` |
+| Lade-, Leer-, Fehler- und Erfolgszustand als Union `State` | `LivePanel.tsx` |
+| Letzter guter Stand in `localStorage`, Badge „veraltet“ | `LivePanel.tsx` |
+| Letzter guter Stand im Server-Speicher, Status `ok` / `degraded` / `down` | `transport.ts`, `TransportPanel.tsx` |
+| Gespeicherte Daten werden vor Verwendung geprüft | `readCache()` in `LivePanel.tsx` |
+
+Fällt eine Quelle aus, bleiben alle anderen Bereiche nutzbar. Es entsteht nie ein weisser Bildschirm.
+
+## 7. Sicherheit
+
+| Thema | Umsetzung |
+|---|---|
+| API-Key | Nur serverseitig in `process.env.OWM_API_KEY`, kein `NEXT_PUBLIC_`. `.env.local` ist ignoriert, im Repo liegt nur `.env.example` mit leerem Platzhalter. Die Git-History enthält keinen Key. |
+| Never trust the client | `/api/systems` prüft Name (2 bis 40 Zeichen, Allow-List für erlaubte Zeichen) und Wert (Zahl von 0 bis 100) erneut auf dem Server. Die `id` vergibt der Server. |
+| XSS | Kein `dangerouslySetInnerHTML`. Die Treffer-Hervorhebung zerlegt den Text und rendert die Teile als JSX; React escaped automatisch. Zusätzlich lehnt der Server Namen mit `<`, `>` oder Anführungszeichen ab. |
+| URL-Parameter | `parseSortKey()` akzeptiert nur bekannte Werte. |
+| Abhängigkeiten | Next.js 16.4.6 (gepatcht), `npm audit` ohne Befund, Dependabot alerts aktiv |
+| Least Privilege | Repo liegt in der Organisation `christianbetschart-teko`, damit der Dozent nur **Read** erhält. Bei persönlichen Repos bietet GitHub für Collaborators nur Schreibzugriff an. |
+
+## 8. Design-System und Barrierefreiheit
+
+- Alle Farben sind als Tokens in `app/globals.css` definiert (`page`, `surface`, `raised`, `fg`, `muted`, `accent`, `ok`, `warn`, `crit` und je eine `-soft`-Variante). Komponenten verwenden nur diese Tokens.
+- Kontraste (WCAG, mindestens 4.5 : 1), nachgerechnet:
+
+| Paar | Kontrast |
+|---|---|
+| `fg` auf `surface` | 13.98 : 1 |
+| `muted` auf `surface` | 7.04 : 1 |
+| `muted` auf `raised` | 4.98 : 1 |
+| `page` auf `accent` (aktive Buttons) | 8.74 : 1 |
+| `ok` auf `ok-soft` | 6.38 : 1 |
+| `warn` auf `warn-soft` | 6.29 : 1 |
+| `crit` auf `crit-soft` | 5.28 : 1 |
+
+- Status immer mit **Icon und Wort** (✓ OK, ! Warnung, ✕ Kritisch), kritische Kacheln zusätzlich mit Ring
+- Native `<button>`-Elemente, sichtbarer Fokus (`focus-visible:ring`), Labels für alle Eingaben, `aria-live` für Zähler und Ladezustände, Landmarks und Überschriften-Hierarchie
+- Lighthouse Accessibility: 100 (Nachweis in `docs/`)
+
+## 9. Wichtige Entscheidungen
+
+| Entscheidung | Begründung |
+|---|---|
+| `export const dynamic = "force-dynamic"` in `page.tsx` | Live-Dashboard mit ÖV-Daten und Suchparametern. Ohne diese Zeile versucht Next.js die Seite beim Build statisch vorzurendern, und `npm run build` bricht ab. |
+| Kein `useMemo` | Bei wenigen Kacheln kostet Filtern und Sortieren Mikrosekunden. Erst messen, dann optimieren. |
+| Stabile `key={s.id}` statt Index | Beim Filtern, Sortieren und Hinzufügen verschieben sich Indizes. |
+| Keine Mutation | Immer neue Arrays (`[...items]`, `filter`, `map`) und die Updater-Form `setX(prev => ...)`. |
+| Kundenwunsch „Wichtigste zuoberst, aktualisiert sich selbst“ (Tag 5) | Nicht als zusätzliche Zwangs-Sortierung umgesetzt, weil sie die Sortierwahl des Benutzers überschreiben würde. Lösung: Standard-Sortierung ist „Schwere“ (kritisch zuerst), eine bewusste Wahl wie „Name“ bleibt erhalten. Das automatische Neuladen (`AutoRefresh`, `LivePanel`) aktualisiert nur Server-Daten; selbst erfasste Systeme liegen im Client-State `added` und gehen dabei nicht verloren. |
+| Auto-Refresh pausiert im Hintergrund | Prüfung von `document.visibilityState` spart API-Kontingent; das Intervall wird im `useEffect`-Cleanup gestoppt. |
