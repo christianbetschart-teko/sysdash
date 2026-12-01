@@ -32,7 +32,7 @@ export default function Header({ statuses }: HeaderProps) {
   return (
     <header className="mb-8">
       <h1 className="text-3xl font-bold text-fg">SysDash</h1>
-      <p className="text-muted">System status at a glance</p>
+      <p className="text-muted">Systemzustand auf einen Blick</p>
 
       <div className={`mt-4 rounded-xl px-4 py-3 ${overallStyle[worst]}`}>
         <p className="font-semibold">{overallText[worst]}</p>
