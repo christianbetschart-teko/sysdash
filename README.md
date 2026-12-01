@@ -1,45 +1,102 @@
-# SysDash — Starter
+# SysDash
 
-Das Startprojekt für unser Kursprojekt **SysDash**: ein Dashboard, das Systemzustände anzeigt. Es wächst über die 8 Kurstage mit — von statischen Kacheln bis zu echten Daten aus einer API.
+Ein Monitoring-Dashboard, das den Zustand von Systemen und echten Live-Datenquellen auf einen Blick zeigt. Entstanden im Modul **Web Engineering, Services (WES)** an der TEKO Luzern, HF Informatik Systemtechnik, WS 2026/27.
 
-Gebaut mit **Next.js (App Router)** + **Tailwind CSS** + **TypeScript** — mit Typsicherheit von Anfang an.
+Repository: https://github.com/christianbetschart-teko/sysdash
 
-## Loslegen
+## Funktionen
 
-Dieses Projekt ist ein GitHub-**Template**. Hol es dir nicht per Clone dieses Repos, sondern:
-**„Use this template" → „Create a new repository"** unter deinem eigenen Account. Dann **dein neues Repo** klonen.
+- **Systemkacheln** (CPU, Memory, Disk, Temperatur, Netzwerk, Uptime) mit Status, der aus Grenzwerten **berechnet** wird (`ok`, `warn`, `crit`)
+- **Kopfzeile** fasst alle Kacheln zusammen (schlimmster Gesamtstatus und Anzahl pro Status)
+- **Suche, Sortierung** (Schwere, Name, Wert) und Treffer-Hervorhebung; der Zustand steht in der URL (`?q=cpu&sort=name`)
+- **Formular** zum Erfassen eines neuen Systems (`POST /api/systems`, serverseitig validiert)
+- **Drei Live-Quellen**
+  - Wetter Luzern von OpenWeatherMap (JSON, mit API-Key, nur auf dem Server)
+  - Flughafen Zürich als METAR (XML, keylos, geparst mit `DOMParser`)
+  - ÖV-Abfahrten Luzern von transport.opendata.ch (JSON, keylos)
+- **Lade-, Leer- und Fehlerzustände**, Refresh-Button und automatisches Neuladen
+- **Fehlertoleranz:** Fällt eine Quelle aus, bleibt der letzte Stand sichtbar und wird als „veraltet“ bzw. `degraded` markiert
+- **Responsiv:** 1 Spalte (375 px), 2 Spalten (1024 px), 3 Spalten (1440 px)
+- **Barrierefrei:** Lighthouse Accessibility 100, Status nie nur über Farbe, tastaturbedienbar
 
-Voraussetzung: **Node.js** (LTS) ist installiert (`node -v`).
+## Technologien
+
+| Bereich | Technologie |
+|---|---|
+| Framework | Next.js 16 (App Router) mit React 19 |
+| Sprache | TypeScript (strict) |
+| Styling | Tailwind CSS 4 mit eigenen Design-Tokens |
+| Laufzeit | Node.js (LTS) |
+
+## Installation
+
+Voraussetzung: Node.js (LTS) und Git.
 
 ```bash
-git clone https://github.com/DEIN-NAME/sysdash.git
+git clone https://github.com/christianbetschart-teko/sysdash.git
 cd sysdash
-npm install     # einmalig: Abhängigkeiten laden
-npm run dev     # Entwicklungsserver starten
+npm install
 ```
 
-Dann im Browser öffnen: **http://localhost:3000**
+### API-Key für OpenWeatherMap
 
-Ändere eine Datei, speichere — der Browser aktualisiert sich **sofort** (Hot Reload). Das ist deine Arbeitsschleife.
+1. Gratis-Key erstellen: openweathermap.org, Sign up, „My API keys“
+2. Die Datei `.env.example` kopieren und als `.env.local` speichern
+3. Den Key eintragen:
 
-## Was liegt wo
+```
+OWM_API_KEY=dein_key
+```
 
-| Datei | Wofür |
+`.env.local` ist in `.gitignore` eingetragen und gelangt nie ins Repository. Ohne Key läuft das Dashboard trotzdem; die Wetter-Kacheln zeigen dann einen Fehlerzustand.
+
+## Starten
+
+```bash
+npm run dev      # Entwicklungsserver auf http://localhost:3000
+npm run build    # Production-Build erstellen
+npm run start    # Production-Build starten
+npx tsc --noEmit # Typprüfung ohne Build
+```
+
+Windows-Hinweis: In PowerShell `npm.cmd` statt `npm` verwenden, oder Git Bash nutzen.
+
+## Bedienung
+
+| Element | Funktion |
 |---|---|
-| `app/page.tsx` | Die Startseite — hier entsteht dein Dashboard |
-| `components/Tile.tsx` | Eine wiederverwendbare Dashboard-Kachel (typisierte Props `title`, `value`, `unit`) |
-| `data/systems.ts` | Mock-Systemdaten + Typ `System` (werden später durch eine echte API ersetzt) |
-| `app/globals.css` | Globale Styles + Tailwind-Einbindung |
-| `app/layout.tsx` | Das Grundgerüst der Seite |
-| `tsconfig.json` | TypeScript-Konfiguration |
+| Kopfzeile | Gesamtstatus aller Systeme |
+| „System hinzufügen“ | Neues System mit Name und Wert in % erfassen (Warnung ab 80 %, kritisch ab 90 %) |
+| Suchfeld | Filtert die Kacheln live nach Name |
+| Schwere, Name, Wert | Sortierung umschalten |
+| „Aktualisieren“ | Lädt Wetter bzw. METAR sofort neu |
+| Badge „veraltet“ / `degraded` | Quelle nicht erreichbar, angezeigt wird der letzte gültige Stand |
 
-## Deine ersten Aufgaben
+Selbst erfasste Systeme leben nur im Browser-State. Nach einem Reload sind sie weg, da es noch keine Datenbank gibt (folgt im Modul Cloud Serverless).
 
-Die ausführliche Anleitung bekommst du im Unterricht. Kurz:
+## Projektstruktur
 
-1. Eigenes Repo aus diesem Template anlegen, klonen, starten (oben).
-2. In `app/page.tsx` die Kachel ändern (Titel + Wert) und live beobachten.
-3. Statt einzelner Kacheln alle aus `data/systems.ts` erzeugen (`.map(...)`).
-4. Nach jeder Änderung committen & pushen — dein Repo ist dein Netz.
+```
+app/
+  page.tsx              Startseite (Server Component)
+  layout.tsx            Grundgerüst, lang="de"
+  globals.css           Design-Tokens (einzige Stelle für Farben)
+  api/
+    weather/route.ts    Proxy zu OpenWeatherMap (Key bleibt auf dem Server)
+    metar/route.ts      Proxy zu aviationweather.gov (XML)
+    systems/route.ts    POST: validiert und erzeugt ein System
+components/             UI-Bausteine (Tile, Header, SystemGrid, LivePanel, ...)
+lib/                    Reine Logik ohne React (status, systemLogic, sortBy, Parser)
+data/systems.ts         Mock-Systemdaten mit Grenzwerten
+docs/                   Nachweise und KI-Dokumentation
+```
 
-> Trau dich, Dinge auszuprobieren und kaputtzumachen. Jeder Commit ist zurückrollbar (Git-Grundlagen folgen später im Kurs).
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [BEWERTUNG.md](BEWERTUNG.md) | Abgleich mit dem Punkteraster |
+| [TECHNIK.md](TECHNIK.md) | Architektur und technische Entscheidungen |
+| [CHANGELOG.md](CHANGELOG.md) | Änderungen chronologisch |
+| [docs/KI-NUTZUNG.md](docs/KI-NUTZUNG.md) | Wie KI eingesetzt und geprüft wurde |
+| [docs/lighthouse-accessibility.png](docs/lighthouse-accessibility.png) | Nachweis Lighthouse Accessibility 100 |
