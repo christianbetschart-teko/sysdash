@@ -18,7 +18,9 @@ export async function GET() {
     return new Response(xml, {
       headers: { "Content-Type": "application/xml; charset=utf-8" },
     });
-  } catch {
+  } catch (e) {
+    // Log for monitoring, then answer with a clean error instead of crashing.
+    console.error("[api/metar] upstream unreachable", e);
     // Timeout or network error
     return new Response("Upstream unreachable", { status: 504 });
   }
