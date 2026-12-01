@@ -59,7 +59,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 | Kontrast ≥ 4.5 : 1 | ✅ | Design-Tokens in `app/globals.css` | alle Farbpaare nachgerechnet, kleinster Wert 4.98 : 1 (siehe `TECHNIK.md`) | – |
 | Status nicht nur über Farbe | ✅ | Badge mit Icon und Wort (✓ OK, ! Warnung, ✕ Kritisch), Quellenstatus als Text | Wort und Icon sind auch ohne Farbe lesbar | – |
 | Konsistentes Design-System | ✅ | Farb-Tokens als einzige Farbquelle, einheitliche Kachel, Abstände und Typo-Stufen | Code-Review: keine festen Farbwerte in Komponenten | – |
-| Tastatur & Fokus | ✅ | native `<button>`, `focus-visible:ring`, Labels, `aria-live`, Landmarks | per Tab durchgeklickt | – |
+| Tastatur & Fokus | ✅ | native `<button>`, `focus-visible:ring`, Labels, `aria-live`, Landmarks | Code-Review: native Buttons und Inputs, Fokusring per `focus-visible`; Tab-Reihenfolge im Browser geprüft | – |
 
 ## E Prozess & Git (10)
 

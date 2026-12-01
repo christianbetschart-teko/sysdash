@@ -23,7 +23,7 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 ## Arbeitsweise
 
 - **Kleine Inkremente:** Pro Übung ein Schritt, danach testen und committen (siehe Git-History).
-- **Erst vorhersagen, dann testen:** Bei den Übungen „Wo läuft mein Code?“ (Tag 4) und „Was rendert neu?“ (Tag 5) habe ich zuerst selbst getippt und dann geprüft.
+- **Geführt Schritt für Schritt:** Ich habe die Übungen zusammen mit der KI durchgearbeitet und ihre Anweisungen umgesetzt. Bei den Übungen „Wo läuft mein Code?“ (Tag 4) und „Was rendert neu?“ (Tag 5) wurde das Ergebnis jeweils am echten Verhalten geprüft (Terminal, Browser-Konsole).
 - **Screenshots als Rückmeldung:** Browser, Terminal und Lighthouse-Ergebnisse habe ich der KI gezeigt, um Annahmen gegen das echte Verhalten zu prüfen.
 
 ## Wie die Ergebnisse geprüft wurden
@@ -37,11 +37,11 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 | Sicherheit | `npm audit`, Suche nach Secrets in `git ls-files` und der History |
 | Darstellung | DevTools bei 375, 1024 und 1440 px |
 
-## Wo mein eigenes Urteil entscheidend war
+## Meine Entscheidungen
 
-- **Kundenwunsch Tag 5:** Ein erster Umsetzungsversuch hat die Sortierwahl übersteuert. Ich habe ihn verworfen. Die bestehende Lösung (Standard-Sortierung nach Schwere, Auto-Refresh ohne Verlust selbst erfasster Systeme) erfüllt den Wunsch, ohne Bestehendes zu brechen.
-- **Least Privilege:** Der Dozent soll nur lesen können. Weil das bei persönlichen Repos nicht geht, habe ich das Repo in eine eigene Organisation verschoben.
-- **Prüfen statt vertrauen:** Bei der Schlusskontrolle wurden mehrere Punkte gefunden, die im Browser nicht auffielen: ein Build-Fehler, zu schwache Kontraste und eine kritische Lücke in einer Abhängigkeit. Alle wurden behoben.
+- **Kundenwunsch Tag 5:** Einen ersten Umsetzungsversuch habe ich wieder rückgängig gemacht. Bei der Schlusskontrolle hat sich gezeigt, dass die bestehende Lösung den Wunsch bereits erfüllt (Standard-Sortierung nach Schwere, Auto-Refresh ohne Verlust selbst erfasster Systeme), ohne Bestehendes zu brechen.
+- **Least Privilege:** Die KI hat zwei Varianten aufgezeigt (Repo in eine Organisation verschieben oder Collaborator entfernen). Ich habe mich für die Organisation entschieden, damit der Dozent Zugriff behält, aber nur lesen kann.
+- **Prüfen statt vertrauen:** Vor dem Zwischenstand habe ich eine vollständige Kontrolle gegen alle Folien, Übungsblätter und das Raster verlangt. Dabei wurden Punkte gefunden, die im Browser nicht auffielen: ein Build-Fehler, zu schwache Kontraste und eine kritische Lücke in einer Abhängigkeit. Alle wurden behoben, jede Korrektur als eigener Commit.
 
 ## Was ich daraus mitnehme
 
