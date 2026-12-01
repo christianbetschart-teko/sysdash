@@ -7,6 +7,9 @@ import { systems, type System } from "@/data/systems";
 import { getStatus, compareBySeverity, type Status } from "@/lib/status";
 import { getTransportStatus } from "@/lib/transport";
 
+// Live dashboard: render on every request, never as a static page at build time.
+export const dynamic = "force-dynamic";
+
 type SystemWithStatus = System & { status: Status };
 
 export default async function Home() {
