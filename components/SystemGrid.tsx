@@ -81,7 +81,7 @@ export default function SystemGrid({ rows }: { rows: SystemRow[] }) {
               aria-pressed={sortKey === key}
               onClick={() => updateUrl({ sort: key })}
               className={`rounded-md px-3 py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                sortKey === key ? "bg-accent text-bg" : "text-muted hover:text-fg"
+                sortKey === key ? "bg-accent text-page" : "text-muted hover:text-fg"
               }`}
             >
               {SORT_LABELS[key]}

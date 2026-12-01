@@ -90,7 +90,7 @@ export default function SystemForm({ onCreated }: { onCreated: (row: SystemRow) 
         <button
           type="submit"
           disabled={busy}
-          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-bg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-page hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg disabled:opacity-50"
         >
           {busy ? "Speichert…" : "Hinzufügen"}
         </button>
