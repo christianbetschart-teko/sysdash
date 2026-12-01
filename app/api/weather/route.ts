@@ -26,7 +26,7 @@ export async function GET() {
     return Response.json(data);
   } catch (e) {
     // Log for monitoring, then answer with a clean error instead of crashing.
-    console.error("[api/weather] upstream unreachable", e);
+    console.error("[api/weather] upstream unreachable:", e instanceof Error ? `${e.name}: ${e.message}` : e);
     return Response.json({ error: "Upstream unreachable" }, { status: 504 });
   }
 }

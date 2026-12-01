@@ -20,7 +20,7 @@ export async function GET() {
     });
   } catch (e) {
     // Log for monitoring, then answer with a clean error instead of crashing.
-    console.error("[api/metar] upstream unreachable", e);
+    console.error("[api/metar] upstream unreachable:", e instanceof Error ? `${e.name}: ${e.message}` : e);
     // Timeout or network error
     return new Response("Upstream unreachable", { status: 504 });
   }
