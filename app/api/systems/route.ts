@@ -22,6 +22,10 @@ export async function POST(req: Request) {
   if (title.length < 2 || title.length > 40) {
     return Response.json({ error: "Name muss 2 bis 40 Zeichen lang sein." }, { status: 400 });
   }
+  // Allow-list: letters (incl. umlauts), digits, space and . _ - / ( ). Blocks markup like <img>.
+  if (!/^[\p{L}\p{N} ._\-/()]+$/u.test(title)) {
+    return Response.json({ error: "Name darf nur Buchstaben, Zahlen, Leerzeichen und . _ - / ( ) enthalten." }, { status: 400 });
+  }
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 100) {
     return Response.json({ error: "Wert muss eine Zahl zwischen 0 und 100 sein." }, { status: 400 });
   }
