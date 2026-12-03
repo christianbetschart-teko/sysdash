@@ -84,6 +84,28 @@ Fällt eine Quelle aus, bleiben alle anderen Bereiche nutzbar. Es entsteht nie e
 | Never trust the client | `/api/systems` prüft Name (2 bis 40 Zeichen, Allow-List für erlaubte Zeichen) und Wert (Zahl von 0 bis 100) erneut auf dem Server. Die `id` vergibt der Server. |
 | XSS | Kein `dangerouslySetInnerHTML`. Die Treffer-Hervorhebung zerlegt den Text und rendert die Teile als JSX; React escaped automatisch. Zusätzlich lehnt der Server Namen mit `<`, `>` oder Anführungszeichen ab. |
 | URL-Parameter | `parseSortKey()` akzeptiert nur bekannte Werte. |
+| Login (JWT) | Siehe Abschnitt 7.1 |
+
+### 7.1 JWT-Login (Übung Tag 6)
+
+Ablauf:
+
+1. `/login` schickt Benutzer und Passwort per `POST /api/login`.
+2. Die Route prüft die Eingabe (`parseCredentials`, sonst 400) und vergleicht sie statisch mit Benutzer `admin` und `process.env.APP_PASSWORD` (`credentialsMatch`, sonst **401**). Für falschen Benutzer und falsches Passwort gibt es dieselbe Meldung.
+3. Bei Erfolg signiert der Server mit `jose` ein JWT (HS256, `sub`, `iat`, `exp` nach 1 Stunde) mit `process.env.JWT_SECRET` und setzt es als Cookie `sysdash_token` mit `httpOnly`, `sameSite: "lax"`, `path: "/"` und in Produktion `secure`. Das Token steht nicht im Response-Body.
+4. `/admin` und `GET /api/me` lesen das Cookie und prüfen es mit `verifyJwt` (Signatur, Ablauf, nur Algorithmus HS256). Ohne gültiges Token leitet `/admin` auf `/login?reason=...` um, `/api/me` antwortet mit **401**.
+5. `POST /api/logout` löscht das Cookie.
+
+Entscheidungen:
+
+| Entscheidung | Begründung |
+|---|---|
+| Abgleich und Signieren nur in Route Handlers | Passwort und Secret verlassen den Server nie, kein `NEXT_PUBLIC_` |
+| httpOnly-Cookie statt `localStorage` | `document.cookie` und XSS-Code können das Token nicht auslesen |
+| `verifyJwt` wirft nie, sondern gibt die Union `TokenCheck` zurück | Aufrufer müssen `ok: true` und `ok: false` behandeln; `tokenProblemText` ist ein `Record<TokenProblem, string>`, damit jeder Grund (`missing`, `invalid`, `expired`, `no-secret`) einen Text hat |
+| `algorithms: ["HS256"]` | Tokens mit `alg: "none"` oder anderem Algorithmus werden abgelehnt |
+| Payload enthält nur `sub`, `role`, `iat`, `exp` | Der Payload ist nur Base64url-kodiert und auf jwt.io für alle lesbar, darum keine Geheimnisse darin |
+| Statischer Benutzer | Übung zum Verständnis. In echten Projekten Login nicht selbst bauen, sondern einen Identity-Provider verwenden |
 | Abhängigkeiten | Next.js 16.4.6 (gepatcht), `npm audit` ohne Befund, Dependabot alerts aktiv |
 | Least Privilege | Repo liegt in der Organisation `christianbetschart-teko`, damit der Dozent nur **Read** erhält. Bei persönlichen Repos bietet GitHub für Collaborators nur Schreibzugriff an. |
 

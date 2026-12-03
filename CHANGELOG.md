@@ -2,6 +2,14 @@
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
 
+## 03.12.2026 (Tag 6: Sicherheit)
+
+- Einfaches JWT-Login als Übung: `POST /api/login` mit statischem Passwort-Abgleich (falsch: 401, ungültige Eingabe: 400)
+- Token mit `jose` signiert (HS256, `JWT_SECRET` aus `process.env`) und als httpOnly-Cookie gesetzt
+- Geschützte Seite `/admin` und Route `GET /api/me` (ohne gültiges Token: Weiterleitung bzw. 401), Logout per `POST /api/logout`
+- Login-Seite `/login` mit Hinweis auf den Grund (fehlt, ungültig, abgelaufen)
+- Link „Admin-Bereich“ im Dashboard, Doku in README und TECHNIK
+
 ## 01.12.2026 (Vorbereitung Zwischenstand)
 
 - Seite wird dynamisch gerendert (`force-dynamic`), damit `npm run build` durchläuft

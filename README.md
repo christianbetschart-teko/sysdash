@@ -18,6 +18,7 @@ Repository: https://github.com/christianbetschart-teko/sysdash
 - **Fehlertoleranz:** Fällt eine Quelle aus, bleibt der letzte Stand sichtbar und wird als „veraltet“ bzw. `degraded` markiert
 - **Responsiv:** 1 Spalte (375 px), 2 Spalten (1024 px), 3 Spalten (1440 px)
 - **Barrierefrei:** Lighthouse Accessibility 100, Status nie nur über Farbe, tastaturbedienbar
+- **JWT-Login** (Übung Tag 6): Anmeldung unter `/login`, geschützte Seite `/admin`, Token im httpOnly-Cookie
 
 ## Technologien
 
@@ -50,6 +51,17 @@ OWM_API_KEY=dein_key
 
 `.env.local` ist in `.gitignore` eingetragen und gelangt nie ins Repository. Ohne Key läuft das Dashboard trotzdem; die Wetter-Kacheln zeigen dann einen Fehlerzustand.
 
+### Login (JWT)
+
+Für das Login braucht `.env.local` zwei weitere Einträge:
+
+```
+JWT_SECRET=mindestens_32_zufaellige_zeichen
+APP_PASSWORD=dein_passwort
+```
+
+Ein Secret erzeugen: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Benutzer ist fest `admin`. Fehlt eine der Variablen, antwortet `/api/login` mit 500 und einer Meldung, das Dashboard läuft normal weiter.
+
 ## Starten
 
 ```bash
@@ -70,6 +82,7 @@ Windows-Hinweis: In PowerShell `npm.cmd` statt `npm` verwenden, oder Git Bash nu
 | Suchfeld | Filtert die Kacheln live nach Name |
 | Schwere, Name, Wert | Sortierung umschalten |
 | „Aktualisieren“ | Lädt Wetter bzw. METAR sofort neu |
+| „Admin-Bereich“ | Führt zur geschützten Seite `/admin`, ohne gültiges Token weiter zu `/login` |
 | Badge „veraltet“ / `degraded` | Quelle nicht erreichbar, angezeigt wird der letzte gültige Stand |
 
 Selbst erfasste Systeme leben nur im Browser-State. Nach einem Reload sind sie weg, da es noch keine Datenbank gibt (folgt im Modul Cloud Serverless).

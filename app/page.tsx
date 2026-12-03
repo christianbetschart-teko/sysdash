@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LivePanel from "@/components/LivePanel";
 import Header from "@/components/Header";
 import SystemGrid from "@/components/SystemGrid";
@@ -25,6 +26,15 @@ export default async function Home() {
     <main className="mx-auto max-w-7xl p-4 sm:p-8">
       {/* Re-fetch server data (departures) every 60 s */}
       <AutoRefresh everyMs={60_000} />
+
+      <nav aria-label="Konto" className="mb-2 flex justify-end">
+        <Link
+          href="/admin"
+          className="rounded-lg px-2 py-1 text-sm text-accent underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Admin-Bereich
+        </Link>
+      </nav>
 
       <Header statuses={rows.map((r) => r.status)} />
 
