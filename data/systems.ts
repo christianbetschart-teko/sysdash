@@ -17,4 +17,6 @@ export const systems: System[] = [
   { id: "temp", title: "Temperature", value: 56, unit: "°C", limits: { critLow: 5, warnLow: 10, warnHigh: 65, critHigh: 80 } },
   { id: "net", title: "Network", value: 12, unit: "MB/s", limits: { warnHigh: 90, critHigh: 100 } },
   { id: "uptime", title: "Uptime", value: 99.9, unit: "%", limits: { critLow: 99.0, warnLow: 99.5 } },
+  // Added in addition to the starter data (Tag 2, Hands-on 7). Response time: only "too high" is bad.
+  { id: "latency", title: "Latency", value: 145, unit: "ms", limits: { warnHigh: 200, critHigh: 500 } },
 ];
