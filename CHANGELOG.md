@@ -10,6 +10,7 @@ Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git
 - `npm audit fix`: `minimatch` 11.0.9 auf 11.0.10 (Lücke mit Schwere low), danach 0 Lücken
 - Dokumentation des Selbstaudits in `docs/SECURITY-AUDIT.md`
 - Eigenes System «Latency» (ms, Warnung ab 200, kritisch ab 500) in `data/systems.ts` ergänzt (Tag 2, Hands-on 7)
+- Lighthouse erneut geprüft nach Login, Security-Headern und Latency: Accessibility weiterhin 100, Nachweis in `docs/` ersetzt
 
 ## 03.12.2026 (Tag 6: Sicherheit)
 
