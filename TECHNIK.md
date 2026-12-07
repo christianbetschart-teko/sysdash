@@ -84,6 +84,8 @@ Fällt eine Quelle aus, bleiben alle anderen Bereiche nutzbar. Es entsteht nie e
 | Never trust the client | `/api/systems` prüft Name (2 bis 40 Zeichen, Allow-List für erlaubte Zeichen) und Wert (Zahl von 0 bis 100) erneut auf dem Server. Die `id` vergibt der Server. |
 | XSS | Kein `dangerouslySetInnerHTML`. Die Treffer-Hervorhebung zerlegt den Text und rendert die Teile als JSX; React escaped automatisch. Zusätzlich lehnt der Server Namen mit `<`, `>` oder Anführungszeichen ab. |
 | URL-Parameter | `parseSortKey()` akzeptiert nur bekannte Werte. |
+| Security-Header | `next.config.mjs`: Content-Security-Policy (nur eigene Origin, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS (wirkt unter HTTPS). `poweredByHeader: false`, damit kein `X-Powered-By: Next.js` mitgeht. `script-src` braucht `'unsafe-inline'` für die Inline-Skripte von Next.js; Nonces wären strenger, brauchen aber eine Middleware. |
+| Selbstaudit | `scripts/security-audit.mjs` (`npm run audit:security`) prüft die laufende App auf Eingabe-Validierung, XSS, Secrets im Bundle, Zugriffsschutz und Header. Ergebnis vorher/nachher in [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md). |
 | Login (JWT) | Siehe Abschnitt 7.1 |
 
 ### 7.1 JWT-Login (Übung Tag 6)
@@ -106,7 +108,7 @@ Entscheidungen:
 | `algorithms: ["HS256"]` | Tokens mit `alg: "none"` oder anderem Algorithmus werden abgelehnt |
 | Payload enthält nur `sub`, `role`, `iat`, `exp` | Der Payload ist nur Base64url-kodiert und auf jwt.io für alle lesbar, darum keine Geheimnisse darin |
 | Statischer Benutzer | Übung zum Verständnis. In echten Projekten Login nicht selbst bauen, sondern einen Identity-Provider verwenden |
-| Abhängigkeiten | Next.js 16.4.6 (gepatcht), `npm audit` ohne Befund, Dependabot alerts aktiv |
+| Abhängigkeiten | Next.js 16.4.6 (gepatcht), `npm audit` ohne Befund (zuletzt `minimatch` 11.0.10 per `npm audit fix`, 07.12.2026), Dependabot alerts aktiv |
 | Least Privilege | Repo liegt in der Organisation `christianbetschart-teko`, damit der Dozent nur **Read** erhält. Bei persönlichen Repos bietet GitHub für Collaborators nur Schreibzugriff an. |
 
 ## 8. Design-System und Barrierefreiheit

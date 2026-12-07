@@ -69,7 +69,10 @@ npm run dev      # Entwicklungsserver auf http://localhost:3000
 npm run build    # Production-Build erstellen
 npm run start    # Production-Build starten
 npx tsc --noEmit # Typprüfung ohne Build
+npm run audit:security  # Security-Selbstaudit gegen die laufende App (http://localhost:3000)
 ```
+
+Das Audit-Skript nur gegen die eigene, lokal laufende App verwenden. Ergebnisse stehen in [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md).
 
 Windows-Hinweis: In PowerShell `npm.cmd` statt `npm` verwenden, oder Git Bash nutzen.
 
@@ -112,4 +115,5 @@ docs/                   Nachweise und KI-Dokumentation
 | [TECHNIK.md](TECHNIK.md) | Architektur und technische Entscheidungen |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen chronologisch |
 | [docs/KI-NUTZUNG.md](docs/KI-NUTZUNG.md) | Wie KI eingesetzt und geprüft wurde |
+| [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md) | Security-Selbstaudit Tag 6 mit Vorher/Nachher |
 | [docs/lighthouse-accessibility.png](docs/lighthouse-accessibility.png) | Nachweis Lighthouse Accessibility 100 |

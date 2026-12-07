@@ -2,6 +2,14 @@
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
 
+## 07.12.2026 (Tag 6: Selbstaudit abgeschlossen)
+
+- Audit-Skript `scripts/security-audit.mjs` (`npm run audit:security`): 21 Checks zu Eingabe, XSS, Secrets im Bundle, Zugriffsschutz und Security-Headern
+- Befund vorher: keine Security-Header, `X-Powered-By: Next.js` sichtbar (16 von 21 Checks bestanden)
+- Fix in `next.config.mjs`: CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, HSTS, `poweredByHeader: false` (nachher 21 von 21)
+- `npm audit fix`: `minimatch` 11.0.9 auf 11.0.10 (Lücke mit Schwere low), danach 0 Lücken
+- Dokumentation des Selbstaudits in `docs/SECURITY-AUDIT.md`
+
 ## 03.12.2026 (Tag 6: Sicherheit)
 
 - Einfaches JWT-Login als Übung: `POST /api/login` mit statischem Passwort-Abgleich (falsch: 401, ungültige Eingabe: 400)
