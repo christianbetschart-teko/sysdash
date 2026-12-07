@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "audit:security": "node scripts/security-audit.mjs"
   },
   "dependencies": {
     "eslint-config-next": "^16.4.6",
