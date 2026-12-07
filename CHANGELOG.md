@@ -11,6 +11,7 @@ Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git
 - Dokumentation des Selbstaudits in `docs/SECURITY-AUDIT.md`
 - Eigenes System «Latency» (ms, Warnung ab 200, kritisch ab 500) in `data/systems.ts` ergänzt (Tag 2, Hands-on 7)
 - Lighthouse erneut geprüft nach Login, Security-Headern und Latency: Accessibility weiterhin 100, Nachweis in `docs/` ersetzt
+- `LERNZETTEL.md`: Erklärungen zu TypeScript, Union Types, `map()`, Sortierung, Web-APIs und Sicherheit mit Zeilenangaben, Bauplan für eine neue Kachel
 
 ## 03.12.2026 (Tag 6: Sicherheit)
 

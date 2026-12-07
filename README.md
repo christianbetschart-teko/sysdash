@@ -114,6 +114,7 @@ docs/                   Nachweise und KI-Dokumentation
 | [BEWERTUNG.md](BEWERTUNG.md) | Abgleich mit dem Punkteraster |
 | [TECHNIK.md](TECHNIK.md) | Architektur und technische Entscheidungen |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen chronologisch |
+| [LERNZETTEL.md](LERNZETTEL.md) | Erklärungen zum eigenen Code mit Zeilenangaben, Vorbereitung Check-in |
 | [docs/KI-NUTZUNG.md](docs/KI-NUTZUNG.md) | Wie KI eingesetzt und geprüft wurde |
 | [docs/SECURITY-AUDIT.md](docs/SECURITY-AUDIT.md) | Security-Selbstaudit Tag 6 mit Vorher/Nachher |
 | [docs/lighthouse-accessibility.png](docs/lighthouse-accessibility.png) | Nachweis Lighthouse Accessibility 100 |
