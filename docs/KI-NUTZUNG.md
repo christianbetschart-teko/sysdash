@@ -34,7 +34,7 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 | Lauffähigkeit | `npm run dev` und `npm run build` |
 | Fehlerfälle | Quellen absichtlich ausfallen lassen, Server ohne Internet, ungültige Eingaben an `/api/systems` |
 | Barrierefreiheit | Lighthouse, Kontraste nachgerechnet |
-| Sicherheit | `npm audit`, Suche nach Secrets in `git ls-files` und der History |
+| Sicherheit | `npm audit`, Suche nach Secrets in `git ls-files` und der History, Audit-Skript `npm run audit:security` gegen die lokal laufende App |
 | Darstellung | DevTools bei 375, 1024 und 1440 px |
 
 ## Meine Entscheidungen
@@ -42,6 +42,15 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 - **Kundenwunsch Tag 5:** Einen ersten Umsetzungsversuch habe ich wieder rückgängig gemacht. Bei der Schlusskontrolle hat sich gezeigt, dass die bestehende Lösung den Wunsch bereits erfüllt (Standard-Sortierung nach Schwere, Auto-Refresh ohne Verlust selbst erfasster Systeme), ohne Bestehendes zu brechen.
 - **Least Privilege:** Die KI hat zwei Varianten aufgezeigt (Repo in eine Organisation verschieben oder Collaborator entfernen). Ich habe mich für die Organisation entschieden, damit der Dozent Zugriff behält, aber nur lesen kann.
 - **Prüfen statt vertrauen:** Vor dem Zwischenstand habe ich eine vollständige Kontrolle gegen alle Folien, Übungsblätter und das Raster verlangt. Dabei wurden Punkte gefunden, die im Browser nicht auffielen: ein Build-Fehler, zu schwache Kontraste und eine kritische Lücke in einer Abhängigkeit. Alle wurden behoben, jede Korrektur als eigener Commit.
+
+## Tag 6: Sicherheit
+
+- **XSS am Juice Shop (03.12.):** Die KI hat die Schritte und die Erklärung geliefert (warum der Payload über `innerHTML` lief und wie React mit Output-Encoding schützt). Den Juice Shop habe ich lokal mit Docker gestartet und den Payload selbst ausgelöst.
+- **JWT-Login (03.12.):** Mit der KI nach der Anleitung aus der Übung umgesetzt. Geprüft im Browser und in den DevTools: 401 bei falschem Passwort, httpOnly-Cookie, `/admin` nur mit gültigem Token.
+- **Audit-Skript (07.12.):** Wie in Hands-on 3 verlangt, hat die KI das Skript `scripts/security-audit.mjs` geschrieben. Jeder Check ist im Code kommentiert und in `docs/SECURITY-AUDIT.md` erklärt (was er testet, warum, welcher OWASP-Punkt). Das Skript lief nur gegen die eigene, lokale App.
+- **Audit-Loop:** Das Skript meldete vorher 5 Befunde (fehlende Security-Header). Die KI hat die Header in `next.config.mjs` ergänzt; danach 21 von 21. Zusätzlich im Browser geprüft, dass die CSP nichts blockiert. Den Bericht vorher und nachher habe ich in `docs/SECURITY-AUDIT.md` übernommen.
+- **Vollständigkeit geprüft:** Auf meine Anweisung hat die KI alle Folien und Übungen von Tag 1 bis 6 erneut mit dem Repo abgeglichen. Dabei fiel auf, dass das eigene System aus Tag 2 (Hands-on 7) fehlte; ergänzt als «Latency».
+- **Commits:** Die Änderungen habe ich mit `git diff` angesehen und selbst in einzelnen Commits eingecheckt und gepusht.
 
 ## Was ich daraus mitnehme
 
