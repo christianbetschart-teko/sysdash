@@ -1,8 +1,12 @@
 # Changelog
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
-## 10.12.2026
-test
+## 10.12.2026 (Tag 7: Container)
+
+- `next.config.mjs`: `output: "standalone"` und `GIT_SHA` (Commit-Hash des Builds)
+- Health-Route `GET /api/health` mit Status, Version, Uptime und Zeitstempel
+- `Dockerfile` (Multi-Stage, Node 22 Alpine, läuft als Benutzer `node`, `HEALTHCHECK`) und `.dockerignore` (schliesst u. a. alle `.env*`-Dateien aus)
+- README: Abschnitt «Mit Docker»
 
 ## 07.12.2026 (Tag 6: Selbstaudit abgeschlossen)
 

@@ -76,6 +76,16 @@ Das Audit-Skript nur gegen die eigene, lokal laufende App verwenden. Ergebnisse 
 
 Windows-Hinweis: In PowerShell `npm.cmd` statt `npm` verwenden, oder Git Bash nutzen.
 
+### Mit Docker
+
+```bash
+docker build --build-arg GIT_SHA=$(git rev-parse --short HEAD) -t sysdash .
+docker run --rm -p 3000:3000 --env-file .env.local sysdash
+curl http://localhost:3000/api/health   # {"status":"ok","version":"<commit>",...}
+```
+
+Die Secrets aus `.env.local` kommen erst beim Start (`--env-file`) in den Container. Im Image selbst sind sie nicht enthalten, weil `.dockerignore` alle `.env*`-Dateien aus dem Build-Kontext ausschliesst.
+
 ## Bedienung
 
 | Element | Funktion |
