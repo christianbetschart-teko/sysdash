@@ -1,6 +1,8 @@
 # Changelog
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
+## 10.12.2026
+test
 
 ## 07.12.2026 (Tag 6: Selbstaudit abgeschlossen)
 
