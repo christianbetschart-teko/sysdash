@@ -11,11 +11,11 @@ export type NpmDownloads = {
   peak: NpmDay; // strongest day (derived value)
 };
 
-// Shape we expect from api.npmjs.org, every field optional: we trust nothing.
+// Shape of the api.npmjs.org response; values are still validated below.
 type NpmApiResponse = {
-  start?: unknown;
-  end?: unknown;
-  downloads?: unknown;
+  start?: string;
+  end?: string;
+  downloads?: NpmDay[];
 };
 
 function str(v: unknown): string | undefined {
