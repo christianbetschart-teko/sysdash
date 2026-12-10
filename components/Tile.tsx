@@ -6,6 +6,7 @@ type TileProps = {
   value: number;
   unit: string;
   status: Status;
+  children?: ReactNode; // optional extra lines (e.g. period, peak day)
 };
 
 // One entry per status: TypeScript errors if a status is missing.
@@ -16,7 +17,7 @@ const statusStyle: Record<Status, { label: string; icon: string; badge: string; 
   crit: { label: "Kritisch", icon: "✕", badge: "bg-crit-soft text-crit", card: "border-crit ring-2 ring-crit/50" },
 };
 
-export default function Tile({ title, value, unit, status }: TileProps) {
+export default function Tile({ title, value, unit, status, children }: TileProps) {
   const style = statusStyle[status];
 
   return (
@@ -30,6 +31,7 @@ export default function Tile({ title, value, unit, status }: TileProps) {
       <p className="mt-2 text-3xl font-bold text-fg">
         {value} <span className="text-lg font-normal text-muted">{unit}</span>
       </p>
+      {children && <div className="mt-2 space-y-1 text-sm text-muted">{children}</div>}
     </div>
   );
-}
+}

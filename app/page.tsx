@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LivePanel from "@/components/LivePanel";
+import NpmPanel from "@/components/NpmPanel";
 import Header from "@/components/Header";
 import SystemGrid from "@/components/SystemGrid";
 import TransportPanel from "@/components/TransportPanel";
@@ -52,6 +53,8 @@ export default async function Home() {
       <LivePanel title="Wetter Luzern (OpenWeatherMap)" source="weather" refreshMs={300_000} />
       {/* METAR is published every 30 min */}
       <LivePanel title="Flughafen Zürich (METAR)" source="metar" refreshMs={300_000} />
+      {/* Check-in variant C: npm downloads of Next.js via /api/npm */}
+      <NpmPanel />
     </main>
   );
 }
