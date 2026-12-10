@@ -19,3 +19,4 @@ export function GET() {
   };
   return Response.json(body, { headers: { "Cache-Control": "no-store" } });
 }
+const x: number = "x";
