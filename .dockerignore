@@ -1,0 +1,26 @@
+# Everything listed here never reaches the build context, so it can't end up in the image.
+
+# secrets: passed in at runtime (docker run --env-file / -e), never baked into the image
+.env*
+!.env.example
+
+# built or installed inside the container
+node_modules
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+
+# not needed to run the app
+.git
+.github
+.idea
+.vscode
+.DS_Store
+*.log
+docs
+*.png
+*.md
+Dockerfile
+.dockerignore

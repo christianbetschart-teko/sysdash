@@ -32,6 +32,14 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // Docker: build a minimal server (.next/standalone/server.js) with only the
+  // node_modules files that are really needed -> small image, no "npm install" at runtime.
+  output: "standalone",
+  // Commit hash of the build, passed in as build argument (docker build --build-arg GIT_SHA=...).
+  // Inlined at build time, so /api/health shows which version is running.
+  env: {
+    GIT_SHA: process.env.GIT_SHA ?? "dev",
+  },
   poweredByHeader: false, // do not reveal "X-Powered-By: Next.js"
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
