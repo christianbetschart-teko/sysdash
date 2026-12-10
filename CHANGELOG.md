@@ -7,6 +7,10 @@ Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git
 - Health-Route `GET /api/health` mit Status, Version, Uptime und Zeitstempel
 - `Dockerfile` (Multi-Stage, Node 22 Alpine, läuft als Benutzer `node`, `HEALTHCHECK`) und `.dockerignore` (schliesst u. a. alle `.env*`-Dateien aus)
 - README: Abschnitt «Mit Docker»
+- ESLint 9 mit `eslint-config-next` (`eslint.config.mjs`), Skripte `npm run lint` und `npm run typecheck`
+- TypeScript 7 (`tsc`) und TypeScript 6 (für typescript-eslint, das TS 7 noch nicht unterstützt) nebeneinander per npm-Alias
+- Lint-Befund `react-hooks/set-state-in-effect` behoben: `LivePanel` und `NpmPanel` laden über eine Funktion, die den neuen Zustand zurückgibt (`fetchSourceState`, `fetchNpmState`); `setState` erst im `.then()`
+- CI-Pipeline `.github/workflows/ci.yml`: Lint, Typecheck, Build, danach Docker-Image bauen und `/api/health` testen
 
 ## 07.12.2026 (Tag 6: Selbstaudit abgeschlossen)
 

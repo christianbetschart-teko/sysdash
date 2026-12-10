@@ -68,7 +68,8 @@ Ein Secret erzeugen: `node -e "console.log(require('crypto').randomBytes(32).toS
 npm run dev      # Entwicklungsserver auf http://localhost:3000
 npm run build    # Production-Build erstellen
 npm run start    # Production-Build starten
-npx tsc --noEmit # Typprüfung ohne Build
+npm run lint     # ESLint (Next.js-, React- und TypeScript-Regeln)
+npm run typecheck  # Typprüfung ohne Build (tsc --noEmit)
 npm run audit:security  # Security-Selbstaudit gegen die laufende App (http://localhost:3000)
 ```
 
@@ -85,6 +86,15 @@ curl http://localhost:3000/api/health   # {"status":"ok","version":"<commit>",..
 ```
 
 Die Secrets aus `.env.local` kommen erst beim Start (`--env-file`) in den Container. Im Image selbst sind sie nicht enthalten, weil `.dockerignore` alle `.env*`-Dateien aus dem Build-Kontext ausschliesst.
+
+### CI-Pipeline (GitHub Actions)
+
+`.github/workflows/ci.yml` läuft bei jedem Push und Pull Request auf `main`:
+
+1. Job «Lint, typecheck, build»: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`
+2. Job «Docker image» (nur wenn Job 1 grün ist): Image bauen, Container starten, `/api/health` abfragen
+
+Ergebnis im Tab **Actions** des Repos.
 
 ## Bedienung
 
