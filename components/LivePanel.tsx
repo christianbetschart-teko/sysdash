@@ -73,52 +73,55 @@ type LivePanelProps = {
   refreshMs?: number; // polling interval, default 5 minutes
 };
 
+// Fetches one source and returns the next state. No React inside: the component
+// only calls setState with the result. On failure the last good value is used.
+async function fetchSourceState(source: Source): Promise<State> {
+  const fallback = (reason: string, detail?: unknown): State | null => {
+    console.error(`[LivePanel:${source}] ${reason}`, detail ?? "");
+    const cached = readCache(source);
+    return cached ? { kind: "success", ...cached, stale: true, reason } : null;
+  };
+
+  try {
+    const res = await fetch(`/api/${source}`, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(
+        res.status === 429 ? "Zu viele Anfragen, bitte später erneut versuchen." : `Serverfehler (${res.status})`,
+      );
+    }
+    const { tiles, observedAt } = await loaders[source](res);
+
+    if (tiles.length === 0) {
+      return fallback("Antwort enthielt keine gültigen Messwerte") ?? { kind: "empty" };
+    }
+
+    const fresh: Cached = { tiles, observedAt, fetchedAt: Date.now() };
+    saveCache(source, fresh);
+    return { kind: "success", ...fresh, stale: false };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Unbekannter Fehler";
+    return fallback(message, e) ?? { kind: "error", message };
+  }
+}
+
 export default function LivePanel({ title, source, refreshMs = 300_000 }: LivePanelProps) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const titleId = `${source}-title`;
 
-  // silent = background refresh: keep showing current tiles instead of "Lädt…".
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setState({ kind: "loading" });
+  // Sets the result once the request is done (async callback, not inside the effect body).
+  const load = useCallback(() => fetchSourceState(source).then(setState), [source]);
 
-    // Source failed: log it and show the last good value if we have one.
-    const fallback = (reason: string, detail?: unknown): boolean => {
-      console.error(`[LivePanel:${source}] ${reason}`, detail ?? "");
-      const cached = readCache(source);
-      if (!cached) return false;
-      setState({ kind: "success", ...cached, stale: true, reason });
-      return true;
-    };
-
-    try {
-      const res = await fetch(`/api/${source}`, { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(
-          res.status === 429 ? "Zu viele Anfragen, bitte später erneut versuchen." : `Serverfehler (${res.status})`,
-        );
-      }
-      const { tiles, observedAt } = await loaders[source](res);
-
-      if (tiles.length === 0) {
-        if (!fallback("Antwort enthielt keine gültigen Messwerte")) setState({ kind: "empty" });
-        return;
-      }
-
-      const fresh: Cached = { tiles, observedAt, fetchedAt: Date.now() };
-      saveCache(source, fresh);
-      setState({ kind: "success", ...fresh, stale: false });
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Unbekannter Fehler";
-      if (!fallback(message, e)) setState({ kind: "error", message });
-    }
-  }, [source]);
+  const refresh = () => {
+    setState({ kind: "loading" }); // button click: show "Lädt…" right away
+    load();
+  };
 
   // Initial load + polling. Cleanup stops the timer, otherwise timers pile up.
   useEffect(() => {
     load();
     const id = setInterval(() => {
       // Pause while the tab is in the background: saves API quota.
-      if (document.visibilityState === "visible") load(true);
+      if (document.visibilityState === "visible") load();
     }, refreshMs);
     return () => clearInterval(id);
   }, [load, refreshMs]);
@@ -144,7 +147,7 @@ export default function LivePanel({ title, source, refreshMs = 300_000 }: LivePa
         </div>
         <button
           type="button"
-          onClick={() => load()}
+          onClick={refresh}
           disabled={state.kind === "loading"}
           className="rounded-lg bg-raised px-4 py-2 text-sm font-medium text-fg hover:bg-raised-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
         >

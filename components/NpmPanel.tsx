@@ -18,26 +18,34 @@ function formatDay(day: string): string {
 
 const toMio = (n: number) => Math.round(n / 100_000) / 10; // 93213378 -> 93.2
 
+// Fetches the npm data and returns the next state (no React inside).
+async function fetchNpmState(): Promise<State> {
+  try {
+    const res = await fetch("/api/npm", { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(
+        res.status === 429 ? "Zu viele Anfragen, bitte später erneut versuchen." : `Serverfehler (${res.status})`,
+      );
+    }
+    const data = parseNpmDownloads(await res.json());
+    return data ? { kind: "success", data } : { kind: "empty" };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Unbekannter Fehler";
+    console.error("[NpmPanel]", message);
+    return { kind: "error", message };
+  }
+}
+
 export default function NpmPanel() {
   const [state, setState] = useState<State>({ kind: "loading" });
 
-  const load = useCallback(async () => {
-    setState({ kind: "loading" });
-    try {
-      const res = await fetch("/api/npm", { cache: "no-store" });
-      if (!res.ok) {
-        throw new Error(
-          res.status === 429 ? "Zu viele Anfragen, bitte später erneut versuchen." : `Serverfehler (${res.status})`,
-        );
-      }
-      const data = parseNpmDownloads(await res.json());
-      setState(data ? { kind: "success", data } : { kind: "empty" });
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Unbekannter Fehler";
-      console.error("[NpmPanel]", message);
-      setState({ kind: "error", message });
-    }
-  }, []);
+  // Sets the result once the request is done (async callback, not inside the effect body).
+  const load = useCallback(() => fetchNpmState().then(setState), []);
+
+  const refresh = () => {
+    setState({ kind: "loading" }); // button click: show "Lädt…" right away
+    load();
+  };
 
   useEffect(() => {
     load();
@@ -49,7 +57,7 @@ export default function NpmPanel() {
         <h2 id="npm-title" className="text-xl font-semibold text-fg">npm-Downloads Next.js</h2>
         <button
           type="button"
-          onClick={() => load()}
+          onClick={refresh}
           disabled={state.kind === "loading"}
           className="rounded-lg bg-raised px-4 py-2 text-sm font-medium text-fg hover:bg-raised-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
         >
