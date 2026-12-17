@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getStatus, type Limits, type Status } from "./status";
+import { countByStatus, getStatus, worstStatus, type Limits, type Status } from "./status";
 
 // One row of a test table: input value and the status we expect.
 type Case = { value: number; expected: Status };
@@ -52,5 +52,24 @@ describe("getStatus without limits", () => {
 
   it("is ok if the limits are empty", () => {
     expect(getStatus(1000, {})).toBe("ok");
+  });
+});
+
+describe("summary: countByStatus and worstStatus", () => {
+  it("counts every status", () => {
+    expect(countByStatus(["ok", "crit", "ok", "warn", "ok"])).toEqual({ ok: 3, warn: 1, crit: 1 });
+  });
+
+  it("returns 0 for every status if the list is empty", () => {
+    expect(countByStatus([])).toEqual({ ok: 0, warn: 0, crit: 0 });
+  });
+
+  it.each<{ list: Status[]; expected: Status }>([
+    { list: [], expected: "ok" },
+    { list: ["ok", "ok"], expected: "ok" },
+    { list: ["ok", "warn", "ok"], expected: "warn" },
+    { list: ["warn", "crit", "ok"], expected: "crit" },
+  ])("worst of $list is $expected", ({ list, expected }) => {
+    expect(worstStatus(list)).toBe(expected);
   });
 });

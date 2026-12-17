@@ -29,3 +29,16 @@ export const severity: Record<Status, number> = {
 export function compareBySeverity(a: Status, b: Status): number {
   return severity[b] - severity[a];
 }
+
+// How many times each status occurs. An empty list gives 0 for every status.
+export function countByStatus(statuses: readonly Status[]): Record<Status, number> {
+  return statuses.reduce<Record<Status, number>>(
+    (acc, s) => ({ ...acc, [s]: acc[s] + 1 }), // new object each step, no mutation
+    { ok: 0, warn: 0, crit: 0 },
+  );
+}
+
+// The most severe status of the list. An empty list is "ok".
+export function worstStatus(statuses: readonly Status[]): Status {
+  return statuses.reduce<Status>((worst, s) => (severity[s] > severity[worst] ? s : worst), "ok");
+}

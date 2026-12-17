@@ -1,4 +1,4 @@
-import { severity, type Status } from "@/lib/status";
+import { countByStatus, worstStatus, type Status } from "@/lib/status";
 
 type HeaderProps = {
   statuses: Status[];
@@ -17,17 +17,8 @@ const overallStyle: Record<Status, string> = {
 };
 
 export default function Header({ statuses }: HeaderProps) {
-  // Count each status with reduce (new object each step, no mutation).
-  const counts = statuses.reduce<Record<Status, number>>(
-    (acc, s) => ({ ...acc, [s]: acc[s] + 1 }),
-    { ok: 0, warn: 0, crit: 0 },
-  );
-
-  // Worst status overall.
-  const worst = statuses.reduce<Status>(
-    (w, s) => (severity[s] > severity[w] ? s : w),
-    "ok",
-  );
+  const counts = countByStatus(statuses);
+  const worst = worstStatus(statuses);
 
   return (
     <header className="mb-8">
@@ -42,4 +33,4 @@ export default function Header({ statuses }: HeaderProps) {
       </div>
     </header>
   );
-}
+}
