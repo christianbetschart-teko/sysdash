@@ -65,8 +65,8 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 
 | Kriterium | Status | Umsetzung | Überprüfung | Offen |
 |---|:-:|---|---|---|
-| ≥ 6 Commits | ✅ | über 35 Commits | `git log --oneline` | – |
-| Über mehrere Tage verteilt | ✅ | 05.11., 12.11., 19.11., 26.11., 01.12.2026 | `git log --date=short` | – |
+| ≥ 6 Commits | ✅ | über 65 Commits | `git log --oneline` | – |
+| Über mehrere Tage verteilt | ✅ | 05.11., 12.11., 19.11., 26.11., 01.12., 03.12., 07.12., 10.12., 17.12.2026 | `git log --date=short` | – |
 | Aussagekräftige Messages | ✅ | imperativ, Englisch, ein Thema pro Commit | `git log` | – |
 | Repo-Zugriff erteilt | ✅ | `falko-burghausen` als Outside Collaborator mit Rolle **Read** | GitHub Settings, Collaborators and teams | – |
 | Keine Secrets im Repo | ✅ | `.env.local` ignoriert, nur `.env.example` | `git ls-files`, Suche in der gesamten History | – |

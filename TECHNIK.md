@@ -111,6 +111,22 @@ Entscheidungen:
 | Abhängigkeiten | Next.js 16.4.6 (gepatcht), `npm audit` ohne Befund (zuletzt `minimatch` 11.0.10 per `npm audit fix`, 07.12.2026), Dependabot alerts aktiv |
 | Least Privilege | Repo liegt in der Organisation `christianbetschart-teko`, damit der Dozent nur **Read** erhält. Bei persönlichen Repos bietet GitHub für Collaborators nur Schreibzugriff an. |
 
+### 7.2 Auslieferung (CI/CD und Vercel)
+
+Ablauf: Push auf `main`, dann `pruefen`, `docker`, `deploy` in `.github/workflows/ci-cd.yml`.
+
+| Entscheidung | Begründung |
+|---|---|
+| `git.deploymentEnabled: false` in `vercel.json` | Vercel würde sonst bei jedem Push selbst ausliefern, auch wenn die Prüfungen rot sind |
+| `needs: [pruefen, docker]` | Fehlerhafter Code kommt nie auf die öffentliche URL |
+| `vercel build` und `vercel deploy --prebuilt` | Der Build läuft in der Pipeline, Vercel erhält nur das fertige Ergebnis |
+| `GIT_SHA` beim Build gesetzt | `/api/health` zeigt, welcher Commit live ist |
+| Prüfung der öffentlichen URL am Schluss | Grün heisst: genau dieser Commit ist erreichbar, nicht nur «hochgeladen» |
+| Feste Hauptversion `vercel@68` | Eine neue Hauptversion kann die Pipeline nicht unbemerkt brechen |
+| App-Secrets bei Vercel, Deploy-Secrets in GitHub | Jedes System kennt nur, was es braucht (Least Privilege). `PROD_URL` ist öffentlich und darum eine Variable |
+
+Vercel verwendet das Docker-Image nicht, sondern Serverless Functions. Der Job `docker` stellt sicher, dass SysDash auch auf einem eigenen Server laufen würde.
+
 ## 8. Design-System und Barrierefreiheit
 
 - Alle Farben sind als Tokens in `app/globals.css` definiert (`page`, `surface`, `raised`, `fg`, `muted`, `accent`, `ok`, `warn`, `crit` und je eine `-soft`-Variante). Komponenten verwenden nur diese Tokens.

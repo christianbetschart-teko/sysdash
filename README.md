@@ -87,14 +87,34 @@ curl http://localhost:3000/api/health   # {"status":"ok","version":"<commit>",..
 
 Die Secrets aus `.env.local` kommen erst beim Start (`--env-file`) in den Container. Im Image selbst sind sie nicht enthalten, weil `.dockerignore` alle `.env*`-Dateien aus dem Build-Kontext ausschliesst.
 
-### CI-Pipeline (GitHub Actions)
+### CI/CD-Pipeline (GitHub Actions und Vercel)
 
-`.github/workflows/ci.yml` läuft bei jedem Push und Pull Request auf `main`:
+`.github/workflows/ci-cd.yml` läuft bei jedem Push und Pull Request auf `main`:
 
-1. Job «Lint, typecheck, build»: `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`
-2. Job «Docker image» (nur wenn Job 1 grün ist): Image bauen, Container starten, `/api/health` abfragen
+1. Job `pruefen`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm audit`, `npm run build`
+2. Job `docker` (nur wenn `pruefen` grün ist): Image bauen, Container starten, `/api/health` abfragen
+3. Job `deploy` (nur bei Push und wenn beide grün sind): mit der Vercel-CLI bauen, ausliefern und prüfen, ob die öffentliche URL unter `/api/health` genau diesen Commit meldet
+
+Nötige Einstellungen in GitHub (Settings, Secrets and variables, Actions):
+
+| Art | Name | Inhalt |
+|---|---|---|
+| Secret | `VERCEL_TOKEN` | Token von vercel.com/account/tokens, mit Ablaufdatum |
+| Secret | `VERCEL_ORG_ID` | `orgId` aus `.vercel/project.json` |
+| Secret | `VERCEL_PROJECT_ID` | `projectId` aus `.vercel/project.json` |
+| Variable | `PROD_URL` | öffentliche Adresse, z. B. `https://<projekt>.vercel.app` |
+
+Die App-Secrets (`JWT_SECRET`, `APP_PASSWORD`, `OWM_API_KEY`) liegen nur bei Vercel (Environment «Production»), nicht in GitHub.
 
 Ergebnis im Tab **Actions** des Repos.
+
+## Betrieb
+
+- **Live:** URL folgt nach dem ersten Deploy
+- **Deploy:** automatisch über GitHub Actions (`.github/workflows/ci-cd.yml`), nur wenn Lint, Typecheck, Audit, Build und Docker-Test grün sind. Die Git-Automatik von Vercel ist abgeschaltet (`vercel.json`).
+- **Benötigte Variablen:** siehe `.env.example` (Werte liegen bei Vercel, nicht im Repo)
+- **Health-Check:** `/api/health` (Status und laufender Commit)
+- **Einschränkung:** Selbst erfasste Systeme werden nicht gespeichert (keine Datenbank)
 
 ## Bedienung
 

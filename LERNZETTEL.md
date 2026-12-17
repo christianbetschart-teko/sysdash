@@ -22,6 +22,7 @@ Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf
 16. [Bauplan für den Check-in](#16-bauplan-für-den-check-in)
 17. [Typische Fragen mit Antwort](#17-typische-fragen-mit-antwort)
 18. [Befehle](#18-befehle)
+19. [Pipeline und Deploy](#19-pipeline-und-deploy)
 
 ---
 
@@ -827,3 +828,35 @@ Probleme:
 | `Port 3000 is in use` | anderen Server mit Strg+C stoppen, Juice Shop mit `docker ps` und `docker stop <id>` |
 | `Cannot find module '@/lib/...'` | Dateiname und Ordner prüfen (z. B. versehentlich `lib/lib/`) |
 | Seite zeigt alten Stand | Strg+Shift+R (Hard Reload) |
+
+---
+
+## 19. Pipeline und Deploy
+
+Datei: `.github/workflows/ci-cd.yml`. Jeder Job startet auf einer frischen Ubuntu-VM.
+
+```
+git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
+```
+
+| Begriff | Erklärung |
+|---|---|
+| CI (Continuous Integration) | Jeder Push wird automatisch geprüft: Jobs `pruefen` und `docker` |
+| CD (Continuous Deployment) | Ist alles grün, geht der Stand ohne Handarbeit live: Job `deploy` |
+| `needs` | Der Job startet erst, wenn die genannten Jobs grün sind |
+| `if` | `deploy` läuft nur bei einem Push, nicht bei einem Pull Request |
+| `vercel pull` | Holt die Projekt-Einstellungen von Vercel |
+| `vercel build --prod` | Baut die App auf der GitHub-VM nach `.vercel/output` |
+| `vercel deploy --prebuilt --prod` | Lädt genau dieses Ergebnis hoch, Vercel baut nicht noch einmal |
+| Smoke-Test | Fragt `/api/health` ab und vergleicht den Commit-Hash |
+
+**Wo liegt welches Geheimnis?**
+
+- GitHub Secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (braucht die Pipeline)
+- GitHub Variable: `PROD_URL` (öffentlich, nicht geheim)
+- Vercel: `JWT_SECRET`, `APP_PASSWORD`, `OWM_API_KEY` (braucht die App zur Laufzeit)
+- Im Repo: nur die Namen in `.env.example`
+
+**Was passiert bei Rot?** Nichts geht live, die Domain zeigt weiter auf den letzten grünen Stand. Ausnahme: Ist nur der Smoke-Test rot, ist der neue Stand bereits ausgeliefert und muss angeschaut werden.
+
+**Warum ist `deploymentEnabled` auf `false`?** Vercel kennt die Pipeline nicht und würde sonst auch rote Stände ausliefern.

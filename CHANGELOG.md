@@ -1,6 +1,16 @@
 # Changelog
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
+
+## 17.12.2026 (Deploy über die Pipeline)
+
+- `vercel.json`: automatische Git-Deployments von Vercel ausgeschaltet (nur die Pipeline liefert aus)
+- `ci.yml` durch `ci-cd.yml` ersetzt: `pruefen`, `docker`, `deploy`
+- Job `deploy`: Build und Auslieferung mit der Vercel-CLI 68, danach Vergleich von `/api/health` auf der öffentlichen URL mit dem Commit-Hash
+- `npm audit` (ab Schwere high) als zusätzlicher Schritt im Job `pruefen`
+- `.gitignore`: alle `.env*` ausser `.env.example`
+- `.vercel` von Git, Docker und ESLint ausgeschlossen
+
 ## 10.12.2026 (Tag 7: Container)
 
 - `next.config.mjs`: `output: "standalone"` und `GIT_SHA` (Commit-Hash des Builds)
