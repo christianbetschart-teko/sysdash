@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import LivePanel from "@/components/LivePanel";
 import NpmPanel from "@/components/NpmPanel";
 import Header from "@/components/Header";
 import SystemGrid from "@/components/SystemGrid";
 import TransportPanel from "@/components/TransportPanel";
+import TransportSkeleton from "@/components/TransportSkeleton";
 import AutoRefresh from "@/components/AutoRefresh";
 import { systems, type System } from "@/data/systems";
 import { getStatus, compareBySeverity, type Status } from "@/lib/status";
@@ -14,14 +16,16 @@ export const dynamic = "force-dynamic";
 
 type SystemWithStatus = System & { status: Status };
 
-export default async function Home() {
+// Live source, fetched on the server. Never throws: errors become "degraded"/"down".
+async function Transport() {
+  return <TransportPanel result={await getTransportStatus()} />;
+}
+
+export default function Home() {
   // Derive status for every system, then sort: critical first.
   const rows: SystemWithStatus[] = systems
     .map((s) => ({ ...s, status: getStatus(s.value, s.limits) }))
     .sort((a, b) => compareBySeverity(a.status, b.status));
-
-  // Live source, fetched on the server. Never throws: errors become "degraded"/"down".
-  const transport = await getTransportStatus();
 
   return (
     <main className="mx-auto max-w-7xl p-4 sm:p-8">
@@ -47,7 +51,10 @@ export default async function Home() {
         />
       </section>
 
-      <TransportPanel result={transport} />
+      {/* The page is sent right away, the departures follow as soon as the source answers */}
+      <Suspense fallback={<TransportSkeleton />}>
+        <Transport />
+      </Suspense>
 
       {/* OWM updates ~every 10 min, free tier 1000 calls/day */}
       <LivePanel title="Wetter Luzern (OpenWeatherMap)" source="weather" refreshMs={300_000} />
