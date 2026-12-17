@@ -6,8 +6,13 @@ import { testUser } from "./e2e/testUser";
 const PORT = 3100;
 const baseURL = `http://localhost:${PORT}`;
 
+// GitHub Actions sets CI. There the pipeline has already built the app.
+const isCI = Boolean(process.env.CI);
+const start = `npm run start -- -p ${PORT}`;
+
 export default defineConfig({
   testDir: "./e2e",
+  forbidOnly: isCI, // a forgotten test.only must not skip the other tests
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
@@ -18,7 +23,7 @@ export default defineConfig({
 
   // Playwright builds and starts SysDash itself and stops it after the tests.
   webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
+    command: isCI ? start : `npm run build && ${start}`,
     url: `${baseURL}/api/health`,
     timeout: 180_000,
     reuseExistingServer: false,
