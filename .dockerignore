@@ -7,6 +7,7 @@
 # built or installed inside the container
 node_modules
 .next
+.vercel
 out
 build
 *.tsbuildinfo

@@ -1,0 +1,128 @@
+# CI/CD pipeline for SysDash: pruefen -> docker -> deploy
+# Every push and pull request to main is checked (code and Docker image).
+# Only a push to main is also deployed to Vercel, and only if both checks are green.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# the jobs only read the repository, they never write to it
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: pruefen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build
+        run: npm run build
+
+  docker:
+    name: docker
+    needs: pruefen # only build the image if the code checks are green
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build --build-arg GIT_SHA=${GITHUB_SHA::7} -t sysdash .
+
+      - name: Start container
+        run: docker run -d --name sysdash -p 3000:3000 sysdash
+
+      - name: Test /api/health
+        run: |
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:3000/api/health; then
+              echo
+              echo "Health check OK"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed"
+          docker logs sysdash
+          exit 1
+
+  deploy:
+    name: deploy
+    needs: [pruefen, docker] # no deployment if a check failed
+    if: github.event_name == 'push' # pull requests are checked, but not deployed
+    runs-on: ubuntu-latest
+    # two quick pushes: deploy one after the other, never at the same time
+    concurrency: production
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PROD_URL: ${{ vars.PROD_URL }} # public address, not a secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check configuration
+        run: |
+          for name in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is missing (Settings > Secrets and variables > Actions)"
+              exit 1
+            fi
+          done
+
+      - name: Pull project settings
+        run: npx --yes vercel@68 pull --yes --environment=production
+
+      - name: Build
+        run: GIT_SHA=${GITHUB_SHA::7} npx --yes vercel@68 build --prod
+
+      - name: Deploy to production
+        run: npx --yes vercel@68 deploy --prebuilt --prod
+
+      # Green only if the public URL really serves this commit.
+      # Skipped until PROD_URL is set (the address is only known after the first deployment).
+      - name: Smoke test live /api/health
+        if: env.PROD_URL != ''
+        run: |
+          for i in $(seq 1 15); do
+            body=$(curl -fsS --max-time 10 "${PROD_URL%/}/api/health" || true)
+            echo "$body"
+            if echo "$body" | grep -q "\"version\":\"${GITHUB_SHA::7}\""; then
+              echo "Live version matches this commit"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::$PROD_URL does not serve commit ${GITHUB_SHA::7}"
+          exit 1
