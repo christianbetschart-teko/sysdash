@@ -10,7 +10,7 @@ const healthStyle: Record<Health, string> = {
 };
 
 const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
+  new Date(ms).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" });
 
 export default function TransportPanel({ result }: { result: TransportResult }) {
   const titleId = "transport-title";
