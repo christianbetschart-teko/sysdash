@@ -23,6 +23,7 @@ Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf
 17. [Typische Fragen mit Antwort](#17-typische-fragen-mit-antwort)
 18. [Befehle](#18-befehle)
 19. [Pipeline und Deploy](#19-pipeline-und-deploy)
+20. [Tests](#20-tests)
 
 ---
 
@@ -860,3 +861,29 @@ git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
 **Was passiert bei Rot?** Nichts geht live, die Domain zeigt weiter auf den letzten grünen Stand. Ausnahme: Ist nur der Smoke-Test rot, ist der neue Stand bereits ausgeliefert und muss angeschaut werden.
 
 **Warum ist `deploymentEnabled` auf `false`?** Vercel kennt die Pipeline nicht und würde sonst auch rote Stände ausliefern.
+
+---
+
+## 20. Tests
+
+| | Unit-Test (Vitest) | E2E-Test (Playwright) |
+|---|---|---|
+| Prüft | eine Funktion | die ganze App im Browser |
+| Dauer | Millisekunden | Sekunden |
+| Anzahl | viele (34) | wenige (2) |
+| Dateien | `lib/*.test.ts`, `app/api/systems/route.test.ts` | `e2e/dashboard.spec.ts` |
+| Befehl | `npm test` | `npm run test:e2e` |
+
+| Begriff | Erklärung |
+|---|---|
+| `describe` / `it` | Gruppe von Tests / ein einzelner Test |
+| `expect(x).toBe(y)` | Vergleicht einfache Werte; für Objekte und Listen `toEqual` |
+| `it.each([...])` | Ein Test für viele Fälle, ein neuer Fall ist nur eine Zeile |
+| Mutationsprobe | Absichtlich einen Fehler einbauen. Bleibt alles grün, fehlt ein Test |
+| `getByRole`, `getByLabel` | Playwright sucht wie ein Benutzer: nach Rolle und Beschriftung, nicht nach CSS-Klassen |
+
+**Warum ist `getStatus` leicht zu testen?** Reine Funktion: gleiche Eingabe, gleiches Ergebnis, kein React und kein Netzwerk.
+
+**Warum genau auf der Grenze testen?** CPU 90 muss `crit` sein. Bei `>` statt `>=` würde nur dieser Test rot.
+
+**Was passiert bei einem roten Test in der Pipeline?** `pruefen` wird rot, `docker` und `deploy` werden wegen `needs` übersprungen. Live bleibt der letzte grüne Stand.

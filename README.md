@@ -70,6 +70,8 @@ npm run build    # Production-Build erstellen
 npm run start    # Production-Build starten
 npm run lint     # ESLint (Next.js-, React- und TypeScript-Regeln)
 npm run typecheck  # Typprüfung ohne Build (tsc --noEmit)
+npm test         # Unit-Tests mit Vitest (npm run test:watch: läuft bei jeder Änderung)
+npm run test:e2e # E2E-Tests mit Playwright (einmalig vorher: npx playwright install chromium)
 npm run audit:security  # Security-Selbstaudit gegen die laufende App (http://localhost:3000)
 ```
 
@@ -91,7 +93,7 @@ Die Secrets aus `.env.local` kommen erst beim Start (`--env-file`) in den Contai
 
 `.github/workflows/ci-cd.yml` läuft bei jedem Push und Pull Request auf `main`:
 
-1. Job `pruefen`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm audit`, `npm run build`
+1. Job `pruefen`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm audit`, `npm run build`, `npm run test:e2e`
 2. Job `docker` (nur wenn `pruefen` grün ist): Image bauen, Container starten, `/api/health` abfragen
 3. Job `deploy` (nur bei Push und wenn beide grün sind): mit der Vercel-CLI bauen, ausliefern und prüfen, ob die öffentliche URL unter `/api/health` genau diesen Commit meldet
 
@@ -111,7 +113,7 @@ Ergebnis im Tab **Actions** des Repos.
 ## Betrieb
 
 - **Live:** https://sysdash-betschart.vercel.app
-- **Deploy:** automatisch über GitHub Actions (`.github/workflows/ci-cd.yml`), nur wenn Lint, Typecheck, Audit, Build und Docker-Test grün sind. Die Git-Automatik von Vercel ist abgeschaltet (`vercel.json`).
+- **Deploy:** automatisch über GitHub Actions (`.github/workflows/ci-cd.yml`), nur wenn Lint, Typecheck, Unit-Tests, Audit, Build, E2E-Tests und Docker-Test grün sind. Die Git-Automatik von Vercel ist abgeschaltet (`vercel.json`).
 - **Benötigte Variablen:** siehe `.env.example` (Werte liegen bei Vercel, nicht im Repo)
 - **Health-Check:** `/api/health` (Status und laufender Commit)
 - **Einschränkung:** Selbst erfasste Systeme werden nicht gespeichert (keine Datenbank)
@@ -144,6 +146,7 @@ app/
 components/             UI-Bausteine (Tile, Header, SystemGrid, LivePanel, ...)
 lib/                    Reine Logik ohne React (status, systemLogic, sortBy, Parser)
 data/systems.ts         Mock-Systemdaten mit Grenzwerten
+e2e/                    E2E-Tests mit Playwright (Unit-Tests liegen als *.test.ts neben dem Code)
 docs/                   Nachweise und KI-Dokumentation
 ```
 

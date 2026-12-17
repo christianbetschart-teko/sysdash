@@ -127,6 +127,20 @@ Ablauf: Push auf `main`, dann `pruefen`, `docker`, `deploy` in `.github/workflow
 
 Vercel verwendet das Docker-Image nicht, sondern Serverless Functions. Der Job `docker` stellt sicher, dass SysDash auch auf einem eigenen Server laufen würde.
 
+### 7.3 Tests
+
+| Art | Werkzeug | Was wird geprüft |
+|---|---|---|
+| Unit | Vitest (`npm test`) | Reine Funktionen in `lib/` und die Route `POST /api/systems`, ohne Server und Netzwerk |
+| E2E | Playwright (`npm run test:e2e`) | Dashboard und Login im echten Browser gegen den Production-Build |
+
+| Entscheidung | Begründung |
+|---|---|
+| Viele Unit-Tests, wenige E2E-Tests | Unit-Tests laufen in Millisekunden und zeigen den Fehler genau, E2E-Tests sind langsamer, prüfen dafür das Zusammenspiel |
+| Grenzwerte knapp daneben und genau darauf | Dort passieren Fehler wie `>` statt `>=` |
+| Eigenes Testpasswort in `e2e/testUser.ts` | Der Testserver startet mit eigenen Werten, echte Secrets werden nicht gebraucht |
+| E2E prüft keine Live-Daten | Externe Quellen können ausfallen, der Test soll nur bei eigenen Fehlern rot werden |
+
 ## 8. Design-System und Barrierefreiheit
 
 - Alle Farben sind als Tokens in `app/globals.css` definiert (`page`, `surface`, `raised`, `fg`, `muted`, `accent`, `ok`, `warn`, `crit` und je eine `-soft`-Variante). Komponenten verwenden nur diese Tokens.

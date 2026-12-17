@@ -36,7 +36,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 |---|:-:|---|---|---|
 | `tsc` ohne Fehler | ✅ | `tsconfig.json` mit `"strict": true` | `npx tsc --noEmit` ohne Ausgabe | – |
 | Kein `any` | ✅ | Unbekannte API-Daten als `unknown`, dann geprüft | Suche nach `any` im Code: kein Treffer | – |
-| Logik als reine Funktion getrennt | ✅ | `lib/status.ts`, `lib/systemLogic.ts`, `lib/sortBy.ts`, Parser in `lib/weather.ts`, `lib/metar.ts`, `lib/transport.ts` | kein React-Import in `lib/` | Tests mit Vitest folgen an Tag 8 |
+| Logik als reine Funktion getrennt | ✅ | `lib/status.ts`, `lib/systemLogic.ts`, `lib/sortBy.ts`, Parser in `lib/weather.ts`, `lib/metar.ts`, `lib/transport.ts` | kein React-Import in `lib/`, 34 Unit-Tests mit Vitest, Mutationsprobe | – |
 | Sinnvolle Komponenten | ✅ | `Tile`, `Header`, `SystemGrid`, `SystemForm`, `LivePanel`, `TransportPanel`, `AutoRefresh` | jede Komponente hat eine Aufgabe | – |
 | Union-Typ vollständig | ✅ | `Status`, `Health`, `SortKey`, `Source`, `State`; Zuordnungen über `Record<Union, ...>` | fehlender Fall ergibt `tsc`-Fehler | – |
 | Englische Bezeichner | ✅ | Code, Kommentare und Commits auf Englisch, Oberfläche auf Deutsch | Code-Review | – |
@@ -81,5 +81,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 - Lighthouse Accessibility 100
 - Generisches `sortBy<T>` mit mehreren Kriterien
 - Filter und Sortierung in der URL
+- 34 Unit-Tests (Vitest) und 2 E2E-Tests (Playwright), verbindlich in der Pipeline
+- Automatische Auslieferung auf Vercel nach grünen Prüfungen
 - Dependabot alerts aktiv, `npm audit` ohne Befund
 - Kundenwunsch Tag 5 bewusst hinterfragt (Begründung in `TECHNIK.md`, Abschnitt 9)

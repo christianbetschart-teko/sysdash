@@ -2,6 +2,14 @@
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
 
+## 17.12.2026 (Tag 8: Tests)
+
+- Vitest mit 34 Unit-Tests: `getStatus` (Grenzwerte mit `it.each`), Zusammenfassung, Sortierung, Route `POST /api/systems` mit ungültiger Eingabe
+- Zählung und schlimmster Status aus `Header.tsx` in reine Funktionen `countByStatus` und `worstStatus` ausgelagert (`lib/status.ts`)
+- Playwright mit 2 E2E-Tests: Dashboard und Login
+- Pipeline: Unit- und E2E-Tests im Job `pruefen`, bei rotem Test kein Deploy
+- ÖV-Zeiten fest in Schweizer Zeitzone (der Vercel-Server läuft in UTC)
+
 ## 17.12.2026 (Deploy über die Pipeline)
 
 - `vercel.json`: automatische Git-Deployments von Vercel ausgeschaltet (nur die Pipeline liefert aus)
