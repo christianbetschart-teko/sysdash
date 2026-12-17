@@ -69,7 +69,13 @@ export default function TransportPanel({ result }: { result: TransportResult }) 
             />
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-xl bg-raised">
+          {/* Focusable, so the table can be scrolled with the arrow keys on small screens */}
+          <div
+            role="region"
+            aria-label={`Tabelle Abfahrten ab ${station}`}
+            tabIndex={0}
+            className="mt-4 overflow-x-auto rounded-xl bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Nächste Abfahrten ab {station}</caption>
               <thead className="text-xs uppercase text-muted">
@@ -100,4 +106,4 @@ export default function TransportPanel({ result }: { result: TransportResult }) 
       )}
     </section>
   );
-}
+}

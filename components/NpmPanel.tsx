@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import RefreshButton from "@/components/RefreshButton";
 import Tile from "@/components/Tile";
 import { getNpmStatus, parseNpmDownloads, type NpmDownloads } from "@/lib/npm";
 
@@ -55,14 +56,7 @@ export default function NpmPanel() {
     <section aria-labelledby="npm-title" className="mt-10">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id="npm-title" className="text-xl font-semibold text-fg">npm-Downloads Next.js</h2>
-        <button
-          type="button"
-          onClick={refresh}
-          disabled={state.kind === "loading"}
-          className="rounded-lg bg-raised px-4 py-2 text-sm font-medium text-fg hover:bg-raised-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
-        >
-          {state.kind === "loading" ? "Lädt…" : "Aktualisieren"}
-        </button>
+        <RefreshButton source="npm-Downloads Next.js" loading={state.kind === "loading"} onClick={refresh} />
       </div>
 
       <div aria-live="polite">
