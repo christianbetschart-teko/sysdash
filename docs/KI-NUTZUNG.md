@@ -31,6 +31,7 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 | Prüfung | Werkzeug |
 |---|---|
 | Typen | `npx tsc --noEmit` |
+| Logik, Komponenten und Abläufe | Vitest, Testing Library, Playwright, verbindlich in der Pipeline |
 | Lauffähigkeit | `npm run dev` und `npm run build` |
 | Fehlerfälle | Quellen absichtlich ausfallen lassen, Server ohne Internet, ungültige Eingaben an `/api/systems` |
 | Barrierefreiheit | Lighthouse, Kontraste nachgerechnet |
@@ -51,6 +52,18 @@ Für das Projekt gelten feste Regeln, die ich der KI zu Beginn mitgegeben habe (
 - **Audit-Loop:** Das Skript meldete vorher 5 Befunde (fehlende Security-Header). Die KI hat die Header in `next.config.mjs` ergänzt; danach 21 von 21. Zusätzlich im Browser geprüft, dass die CSP nichts blockiert. Den Bericht vorher und nachher habe ich in `docs/SECURITY-AUDIT.md` übernommen.
 - **Vollständigkeit geprüft:** Auf meine Anweisung hat die KI alle Folien und Übungen von Tag 1 bis 6 erneut mit dem Repo abgeglichen. Dabei fiel auf, dass das eigene System aus Tag 2 (Hands-on 7) fehlte; ergänzt als «Latency».
 - **Commits:** Die Änderungen habe ich mit `git diff` angesehen und selbst in einzelnen Commits eingecheckt und gepusht.
+
+## Tag 7: Docker, Pipeline und Deploy
+
+- **Docker und CI (10.12.):** Die KI hat `Dockerfile`, `.dockerignore`, die Health-Route und den Workflow vorgeschlagen. Ich habe das Image lokal gebaut und gestartet und einen Typfehler absichtlich gepusht, um den roten Lauf zu sehen.
+- **Deploy auf Vercel (17.12.):** Die KI hat `vercel.json` und den Job `deploy` vorbereitet und mich durch die Einrichtung geführt. Projekt, Variablen, Token und GitHub-Secrets habe ich selbst angelegt. Kein Secret wurde an die KI gegeben: Ein zur Probe erzeugter Wert war auf einem Screenshot sichtbar, darum habe ich ihn nicht verwendet und einen neuen erzeugt.
+- **Gefundener Fehler:** Bei der Kontrolle der Live-Seite fiel der KI auf, dass die ÖV-Zeiten eine Stunde falsch waren (Server in UTC). Behoben mit einer festen Zeitzone.
+
+## Tag 8: Tests und Qualität
+
+- **Tests (17.12.):** Die KI hat die Tests mit Vitest, Testing Library und Playwright geschrieben. Ich habe sie lokal ausgeführt und mit absichtlichen Fehlern geprüft, ob sie rot werden (Mutationsprobe).
+- **Pipeline:** Ich habe einen Fehler in `getStatus` gepusht. Der Lauf wurde rot, der Deploy übersprungen, danach habe ich ihn mit `git revert` rückgängig gemacht.
+- **Lighthouse und Tastatur:** Gemessen habe ich selbst (Desktop und Mobile). Die KI hat mit axe-core und einem automatischen Tastatur-Durchgang Befunde gesucht, die Lighthouse nicht zeigt, und die Korrekturen umgesetzt. Den Tastatur-Durchgang habe ich danach von Hand wiederholt.
 
 ## Was ich daraus mitnehme
 

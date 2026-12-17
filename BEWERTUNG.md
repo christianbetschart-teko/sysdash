@@ -81,7 +81,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 - Lighthouse Accessibility 100
 - Generisches `sortBy<T>` mit mehreren Kriterien
 - Filter und Sortierung in der URL
-- 34 Unit-Tests (Vitest) und 7 E2E-Tests (Playwright, 5 davon für Barrierefreiheit mit axe-core), verbindlich in der Pipeline
+- 34 Unit-Tests und 6 Komponententests (Vitest, Testing Library) und 7 E2E-Tests (Playwright, 5 davon für Barrierefreiheit mit axe-core), verbindlich in der Pipeline
 - Automatische Auslieferung auf Vercel nach grünen Prüfungen
 - Dependabot alerts aktiv, `npm audit` ohne Befund
 - Kundenwunsch Tag 5 bewusst hinterfragt (Begründung in `TECHNIK.md`, Abschnitt 9)

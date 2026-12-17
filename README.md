@@ -70,7 +70,7 @@ npm run build    # Production-Build erstellen
 npm run start    # Production-Build starten
 npm run lint     # ESLint (Next.js-, React- und TypeScript-Regeln)
 npm run typecheck  # Typprüfung ohne Build (tsc --noEmit)
-npm test         # Unit-Tests mit Vitest (npm run test:watch: läuft bei jeder Änderung)
+npm test         # Unit- und Komponententests mit Vitest (npm run test:watch: läuft bei jeder Änderung)
 npm run test:e2e # E2E-Tests mit Playwright (einmalig vorher: npx playwright install chromium)
 npm run audit:security  # Security-Selbstaudit gegen die laufende App (http://localhost:3000)
 ```
@@ -135,6 +135,8 @@ Gemessen am 17.12.2026 mit dem Production-Build (`npm run build`, `npm run start
 
 Die letzten zwei Zeilen stammen aus einer separaten Testumgebung mit simulierten Datenquellen. Lighthouse stand schon vorher auf 100, die Befunde kommen darum aus der Servermessung, aus axe-core und aus dem Tastatur-Durchgang.
 
+**Mobile-Modus** (Live-Seite auf Vercel, nach den Verbesserungen): Performance 93, Accessibility 100, LCP 0.8 s, CLS 0, Total Blocking Time 330 ms, Speed Index 0.9 s.
+
 **Behobene Befunde**
 
 | Bereich | Befund | Änderung und Grund |
@@ -176,7 +178,7 @@ app/
 components/             UI-Bausteine (Tile, Header, SystemGrid, LivePanel, ...)
 lib/                    Reine Logik ohne React (status, systemLogic, sortBy, Parser)
 data/systems.ts         Mock-Systemdaten mit Grenzwerten
-e2e/                    E2E-Tests mit Playwright (Unit-Tests liegen als *.test.ts neben dem Code)
+e2e/                    E2E-Tests mit Playwright (Unit- und Komponententests liegen als *.test.ts(x) neben dem Code)
 docs/                   Nachweise und KI-Dokumentation
 ```
 

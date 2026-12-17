@@ -132,6 +132,7 @@ Vercel verwendet das Docker-Image nicht, sondern Serverless Functions. Der Job `
 | Art | Werkzeug | Was wird geprüft |
 |---|---|---|
 | Unit | Vitest (`npm test`) | Reine Funktionen in `lib/` und die Route `POST /api/systems`, ohne Server und Netzwerk |
+| Komponente | Vitest mit Testing Library und jsdom (`npm test`) | `Tile` (Status als Wort lesbar) und `RefreshButton` (Name, Klick beim Laden ignoriert) |
 | E2E | Playwright (`npm run test:e2e`) | Dashboard und Login im echten Browser gegen den Production-Build |
 | Barrierefreiheit | axe-core in Playwright (`e2e/a11y.spec.ts`) | Dashboard und Login bei 1440 und 375 px, Tastatur-Fokus nach «Aktualisieren» |
 

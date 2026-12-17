@@ -1,6 +1,6 @@
 # Lernzettel SysDash
 
-Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf den Stand vom 07.12.2026.
+Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf den Stand vom 17.12.2026.
 
 **Inhalt**
 
@@ -37,8 +37,8 @@ Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf
 | `severity` (Record, alle Fälle erzwungen) | `lib/status.ts` | 22 bis 26 |
 | `compareBySeverity()` | `lib/status.ts` | 29 bis 31 |
 | Mock-Daten mit Grenzwerten | `data/systems.ts` | 13 bis 22 |
-| Status ableiten mit `map()`, sortieren | `app/page.tsx` | 18 bis 20 |
-| Header: Zählen mit `reduce()` | `components/Header.tsx` | 21 bis 30 |
+| Status ableiten mit `map()`, sortieren | `app/page.tsx` | 26 bis 28 |
+| Zusammenfassung: Zählen mit `reduce()` | `lib/status.ts` | 34 bis 44 |
 | Kachel: Status mit Farbe, Icon und Wort | `components/Tile.tsx` | 13 bis 17, 26 bis 28 |
 | Kacheln mit `map()` rendern | `components/SystemGrid.tsx` | 99 bis 107 |
 | Suche und Sortierung (State aus der URL) | `components/SystemGrid.tsx` | 43 bis 56 |
@@ -46,17 +46,17 @@ Zum Nachschlagen beim Check-in (Open Book). Alle Zeilenangaben beziehen sich auf
 | Generisches `sortBy<T>` | `lib/sortBy.ts` | 19 bis 27 |
 | Formular (controlled inputs) | `components/SystemForm.tsx` | 15 bis 52 |
 | POST-Route mit Validierung | `app/api/systems/route.ts` | 9 bis 43 |
-| Union `State` (loading, error, empty, success) | `components/LivePanel.tsx` | 57 bis 68 |
-| `fetch`, `res.ok`, `try/catch`, Fallback | `components/LivePanel.tsx` | 81 bis 114 |
-| Polling mit Cleanup | `components/LivePanel.tsx` | 117 bis 124 |
-| Lade-, Fehler-, Leer-Anzeige | `components/LivePanel.tsx` | 155 bis 179 |
+| Union `State` (loading, error, empty, success) | `components/LivePanel.tsx` | 58 bis 69 |
+| `fetch`, `res.ok`, `try/catch`, Fallback | `components/LivePanel.tsx` | 79 bis 106 |
+| Polling mit Cleanup | `components/LivePanel.tsx` | 121 bis 128 |
+| Lade-, Fehler-, Leer-Anzeige | `components/LivePanel.tsx` | 152 bis 177 |
 | JSON-Parser (defensiv) | `lib/weather.ts` | 24 bis 39 |
 | XML-Parser mit `DOMParser` | `lib/metar.ts` | 29 bis 46 |
 | Server-Route mit API-Key | `app/api/weather/route.ts` | 4 bis 32 |
 | ÖV-Quelle mit `ok`/`degraded`/`down` | `lib/transport.ts` | 16 bis 19, 76 bis 95 |
 | JWT signieren und prüfen | `lib/auth.ts` | 54 bis 82 |
 | Login-Route mit httpOnly-Cookie | `app/api/login/route.ts` | 15 bis 58 |
-| Security-Header (CSP) | `next.config.mjs` | 12 bis 39 |
+| Security-Header (CSP) | `next.config.mjs` | 12 bis 47 |
 | Design-Tokens (Farben) | `app/globals.css` | 5 bis 21 |
 | `strict: true` | `tsconfig.json` | 11 |
 
@@ -141,7 +141,7 @@ export type Status = "ok" | "warn" | "crit";
 |---|---|---|
 | `Status` | `ok`, `warn`, `crit` | `lib/status.ts`, 2 |
 | `Source` | `metar`, `weather` | `components/LivePanel.tsx`, 9 |
-| `State` | `loading`, `error`, `empty`, `success` | `components/LivePanel.tsx`, 57 bis 68 |
+| `State` | `loading`, `error`, `empty`, `success` | `components/LivePanel.tsx`, 58 bis 69 |
 | `Health` | `ok`, `degraded`, `down` | `lib/transport.ts`, 4 |
 | `TransportResult` | je nach `health` andere Felder | `lib/transport.ts`, 16 bis 19 |
 | `TokenCheck` | `{ ok: true, ... }` oder `{ ok: false, reason }` | `lib/auth.ts`, 11 bis 13 |
@@ -177,7 +177,7 @@ TypeScript zwingt einen also, den neuen Fall zu behandeln.
 Jede Variante hat ein gemeinsames Feld (`kind`), das sagt, welche Variante es ist. Nur die passende Variante hat die passenden Felder.
 
 ```ts
-// components/LivePanel.tsx, Zeile 57 bis 68
+// components/LivePanel.tsx, Zeile 58 bis 69
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
@@ -241,8 +241,8 @@ export function getStatus(value: number, l: Limits = {}): Status {
 | Latency (ms), selbst ergänzt | | | 200 | 500 |
 
 **Wo wird abgeleitet?**
-- Mock-Systeme: `app/page.tsx`, Zeile 19
-- Live-Kacheln: `components/LivePanel.tsx`, Zeile 176
+- Mock-Systeme: `app/page.tsx`, Zeile 27
+- Live-Kacheln: `components/LivePanel.tsx`, Zeile 173
 - ÖV-Kennzahlen: `components/TransportPanel.tsx`, Zeilen 56, 62, 68
 - Formular-Systeme: auf dem Server, `app/api/systems/route.ts`, Zeile 39
 
@@ -258,7 +258,7 @@ Alle drei erzeugen ein **neues** Ergebnis und verändern das Original nicht.
 | `filter` | Elemente behalten, die eine Bedingung erfüllen | neues Array, gleich lang oder kürzer |
 | `reduce` | alle Elemente zu **einem** Wert zusammenfassen | ein Wert (Zahl, Objekt ...) |
 
-**`map` für Daten** (`app/page.tsx`, Zeile 18 bis 20): jedes System bekommt seinen Status.
+**`map` für Daten** (`app/page.tsx`, Zeile 26 bis 28): jedes System bekommt seinen Status.
 
 ```ts
 const rows = systems
@@ -276,10 +276,10 @@ const rows = systems
 
 **Warum `key`?** React erkennt damit, welche Kachel welche ist, wenn sich die Liste ändert (filtern, sortieren, hinzufügen). Immer eine **stabile id**, nie den Index: Beim Sortieren würde der Index zur falschen Kachel gehören.
 
-**`reduce`** (`components/Header.tsx`, Zeile 21 bis 30): zählt die Status und findet den schlimmsten.
+**`reduce`** (`lib/status.ts`, Zeile 34 bis 44): `countByStatus` zählt die Status, `worstStatus` findet den schlimmsten. `Header.tsx` (Zeile 20 bis 21) ruft beide nur auf.
 
 ```ts
-const counts = statuses.reduce<Record<Status, number>>(
+return statuses.reduce<Record<Status, number>>(
   (acc, s) => ({ ...acc, [s]: acc[s] + 1 }),   // jedes Mal ein neues Objekt
   { ok: 0, warn: 0, crit: 0 },                 // Startwert
 );
@@ -390,13 +390,13 @@ Rendern ist **nicht** Neuladen: kein weisser Blitz, Scroll-Position und State bl
 
 **Regeln für Hooks:** nur ganz oben in der Komponente aufrufen, nie in `if` oder Schleifen.
 
-**`useEffect` mit Cleanup** (`LivePanel.tsx`, Zeile 117 bis 124)
+**`useEffect` mit Cleanup** (`LivePanel.tsx`, Zeile 121 bis 128)
 
 ```ts
 useEffect(() => {
   load();
   const id = setInterval(() => {
-    if (document.visibilityState === "visible") load(true);   // Pause im Hintergrund-Tab
+    if (document.visibilityState === "visible") load();   // Pause im Hintergrund-Tab
   }, refreshMs);
   return () => clearInterval(id);   // Cleanup: sonst laufen beim Verlassen mehrere Timer weiter
 }, [load, refreshMs]);
@@ -436,15 +436,15 @@ useEffect(() => {
 
 ## 11. Web-APIs: fetch, Lade- und Fehlerzustand
 
-**Ablauf beim Laden** (`components/LivePanel.tsx`, Zeile 81 bis 114)
+**Ablauf beim Laden** (`components/LivePanel.tsx`, Funktion `fetchSourceState`, Zeile 79 bis 106)
 
 ```ts
 try {
   const res = await fetch(`/api/${source}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Serverfehler (${res.status})`);   // fetch wirft bei 404/500 NICHT
   const { tiles } = await loaders[source](res);
-  if (tiles.length === 0) { setState({ kind: "empty" }); return; }
-  setState({ kind: "success", ... });
+  if (tiles.length === 0) return fallback(...) ?? { kind: "empty" };
+  return { kind: "success", ... };
 } catch (e) {
   console.error(...);                                             // 1) loggen
   // 2) letzten guten Wert zeigen ("veraltet") oder Fehlerzustand
@@ -459,7 +459,7 @@ try {
 | `try/catch` | fängt Netzwerkfehler, Timeouts und kaputtes JSON |
 | Tolerant Reader | nur die benötigten Felder lesen, alles als optional behandeln, unbekannte Felder ignorieren |
 
-**Die vier Zustände** (`LivePanel.tsx`, Zeile 155 bis 179)
+**Die vier Zustände** (`LivePanel.tsx`, Zeile 152 bis 177)
 
 | Zustand | Anzeige |
 |---|---|
@@ -472,7 +472,7 @@ try {
 - jede Quelle ihren eigenen Fehlerzustand hat und die anderen Bereiche weiterlaufen
 - alle Fehler gefangen werden (`try/catch` in Client und Server-Route)
 - Parser bei kaputten Daten `null` oder `undefined` zurückgeben statt zu werfen
-- der letzte gute Wert aus `localStorage` angezeigt wird (Graceful Degradation, Zeile 85 bis 91)
+- der letzte gute Wert aus `localStorage` angezeigt wird (Graceful Degradation, Zeile 80 bis 84)
 
 **Defensiver Zugriff**
 
@@ -488,7 +488,7 @@ const temp = num(d.main?.temp);
 Fehlende Werte werden in `weatherToTiles` übersprungen (Zeile 42 bis 57): Eine unvollständige Antwort zeigt einfach weniger Kacheln.
 
 **JSON vs. XML**
-- JSON: `await res.json()` (`LivePanel.tsx`, Zeile 20)
+- JSON: `await res.json()` (`LivePanel.tsx`, Zeile 21)
 - XML: `await res.text()`, dann `new DOMParser().parseFromString(xml, "application/xml")` (`lib/metar.ts`, Zeile 30). Kaputtes XML erkennt man an `parsererror` (Zeile 31).
 
 **Status pro Quelle** (`lib/transport.ts`, Zeile 16 bis 19, 76 bis 95)
@@ -680,7 +680,7 @@ export function issToTiles(i: Iss): MetricTile[] {
 }
 ```
 
-Den Status leitet `LivePanel` mit `getStatus(t.value, t.limits)` ab (Zeile 176). Die Grenzwerte (`limits`) bestimmen, ab wann `warn` oder `crit` gilt. Verlangt die Aufgabe eine eigene Status-Funktion, z. B.:
+Den Status leitet `LivePanel` mit `getStatus(t.value, t.limits)` ab (Zeile 173). Die Grenzwerte (`limits`) bestimmen, ab wann `warn` oder `crit` gilt. Verlangt die Aufgabe eine eigene Status-Funktion, z. B.:
 
 ```ts
 import { getStatus, type Status } from "@/lib/status";
@@ -693,8 +693,8 @@ Commit.
 
 **Schritt 3: `LivePanel` erweitern** (`components/LivePanel.tsx`)
 
-1. Zeile 9: `export type Source = "metar" | "weather" | "iss";`
-2. `tsc` meldet jetzt einen Fehler in Zeile 14: Im `Record<Source, ...>` fehlt `iss`. **Genau das ist die Union-Vollständigkeit.**
+1. Zeile 10: `export type Source = "metar" | "weather" | "iss";`
+2. `tsc` meldet jetzt einen Fehler in Zeile 15: Im `Record<Source, ...>` fehlt `iss`. **Genau das ist die Union-Vollständigkeit.**
 3. Import ergänzen: `import { parseIss, issToTiles } from "@/lib/iss";`
 4. In `loaders` (nach `weather`) ergänzen:
 
@@ -705,7 +705,7 @@ Commit.
   },
 ```
 
-**Schritt 4: In die Seite einbauen** (`app/page.tsx`, nach Zeile 54)
+**Schritt 4: In die Seite einbauen** (`app/page.tsx`, nach Zeile 64)
 
 ```tsx
 <LivePanel title="ISS (wheretheiss.at)" source="iss" refreshMs={30_000} />
@@ -866,12 +866,12 @@ git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
 
 ## 20. Tests
 
-| | Unit-Test (Vitest) | E2E-Test (Playwright) |
+| | Unit- und Komponententest (Vitest) | E2E-Test (Playwright) |
 |---|---|---|
-| Prüft | eine Funktion | die ganze App im Browser |
+| Prüft | eine Funktion oder eine Komponente | die ganze App im Browser |
 | Dauer | Millisekunden | Sekunden |
-| Anzahl | viele (34) | wenige (7) |
-| Dateien | `lib/*.test.ts`, `app/api/systems/route.test.ts` | `e2e/dashboard.spec.ts`, `e2e/a11y.spec.ts` |
+| Anzahl | viele (40) | wenige (7) |
+| Dateien | `lib/*.test.ts`, `app/api/systems/route.test.ts`, `components/*.test.tsx` | `e2e/dashboard.spec.ts`, `e2e/a11y.spec.ts` |
 | Befehl | `npm test` | `npm run test:e2e` |
 
 | Begriff | Erklärung |
@@ -880,7 +880,8 @@ git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
 | `expect(x).toBe(y)` | Vergleicht einfache Werte; für Objekte und Listen `toEqual` |
 | `it.each([...])` | Ein Test für viele Fälle, ein neuer Fall ist nur eine Zeile |
 | Mutationsprobe | Absichtlich einen Fehler einbauen. Bleibt alles grün, fehlt ein Test |
-| `getByRole`, `getByLabel` | Playwright sucht wie ein Benutzer: nach Rolle und Beschriftung, nicht nach CSS-Klassen |
+| jsdom | Simulierter Browser in Node, darin rendert Testing Library eine einzelne Komponente |
+| `getByRole`, `getByLabel` | Testing Library und Playwright suchen wie ein Benutzer: nach Rolle und Beschriftung, nicht nach CSS-Klassen |
 
 **Warum ist `getStatus` leicht zu testen?** Reine Funktion: gleiche Eingabe, gleiches Ergebnis, kein React und kein Netzwerk.
 

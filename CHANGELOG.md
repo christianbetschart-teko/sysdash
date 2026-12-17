@@ -8,7 +8,10 @@ Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git
 - `RefreshButton`: gemeinsamer Button für die Live-Panels, behält den Tastatur-Fokus und nennt die Quelle für Screenreader
 - ÖV-Tabelle auf schmalen Bildschirmen mit der Tastatur scrollbar
 - `e2e/a11y.spec.ts`: 5 Tests mit axe-core und Fokusprüfung
-- Vorher/Nachher-Werte im README, Abschnitt «Qualität»
+- Vorher/Nachher-Werte im README, Abschnitt «Qualität», inklusive Mobile-Modus
+- 6 Komponententests mit Testing Library für `Tile` und `RefreshButton`
+- Pipeline: `actions/upload-artifact@v6` (läuft auf Node 24, v5 noch auf dem veralteten Node 20)
+- `LERNZETTEL.md`: Zeilenangaben auf den aktuellen Stand gebracht; `docs/KI-NUTZUNG.md`: Tag 7 und 8 ergänzt
 
 ## 17.12.2026 (Tag 8: Tests)
 
