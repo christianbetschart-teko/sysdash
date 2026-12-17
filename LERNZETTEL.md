@@ -870,8 +870,8 @@ git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
 |---|---|---|
 | Prüft | eine Funktion | die ganze App im Browser |
 | Dauer | Millisekunden | Sekunden |
-| Anzahl | viele (34) | wenige (2) |
-| Dateien | `lib/*.test.ts`, `app/api/systems/route.test.ts` | `e2e/dashboard.spec.ts` |
+| Anzahl | viele (34) | wenige (7) |
+| Dateien | `lib/*.test.ts`, `app/api/systems/route.test.ts` | `e2e/dashboard.spec.ts`, `e2e/a11y.spec.ts` |
 | Befehl | `npm test` | `npm run test:e2e` |
 
 | Begriff | Erklärung |
@@ -887,3 +887,16 @@ git push -> pruefen -> docker -> deploy -> Smoke-Test auf der öffentlichen URL
 **Warum genau auf der Grenze testen?** CPU 90 muss `crit` sein. Bei `>` statt `>=` würde nur dieser Test rot.
 
 **Was passiert bei einem roten Test in der Pipeline?** `pruefen` wird rot, `docker` und `deploy` werden wegen `needs` übersprungen. Live bleibt der letzte grüne Stand.
+
+### Performance und Barrierefreiheit (Hands-on 5)
+
+| Begriff | Erklärung |
+|---|---|
+| LCP | Zeit, bis das grösste sichtbare Element da ist. Gut: höchstens 2.5 s |
+| CLS | Wie stark der Inhalt beim Laden verrutscht. Gut: höchstens 0.1 |
+| `<Suspense>` | Zeigt zuerst einen Platzhalter (`fallback`) und ersetzt ihn, sobald die Daten da sind |
+| axe-core | Findet häufige Barrierefreiheitsfehler automatisch, aber nicht alle |
+
+**Warum noch etwas verbessern, wenn Lighthouse 100 zeigt?** Lighthouse misst einen einzelnen Ladevorgang mit schneller Quelle. Eine langsame ÖV-Quelle oder einen verlorenen Tastatur-Fokus sieht es nicht.
+
+**Warum `aria-disabled` statt `disabled`?** Ein Button mit `disabled` verliert den Fokus. Wer mit der Tastatur arbeitet, weiss danach nicht mehr, wo er ist.

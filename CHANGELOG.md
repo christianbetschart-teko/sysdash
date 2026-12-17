@@ -2,6 +2,14 @@
 
 Chronologische Übersicht der Änderungen. Details pro Schritt stehen in der Git-History (`git log`).
 
+## 17.12.2026 (Tag 8: Performance und Barrierefreiheit)
+
+- ÖV-Abfahrten werden mit `<Suspense>` nachgeladen, die Seite wartet nicht mehr auf die Quelle (`TransportSkeleton` reserviert den Platz)
+- `RefreshButton`: gemeinsamer Button für die Live-Panels, behält den Tastatur-Fokus und nennt die Quelle für Screenreader
+- ÖV-Tabelle auf schmalen Bildschirmen mit der Tastatur scrollbar
+- `e2e/a11y.spec.ts`: 5 Tests mit axe-core und Fokusprüfung
+- Vorher/Nachher-Werte im README, Abschnitt «Qualität»
+
 ## 17.12.2026 (Tag 8: Tests)
 
 - Vitest mit 34 Unit-Tests: `getStatus` (Grenzwerte mit `it.each`), Zusammenfassung, Sortierung, Route `POST /api/systems` mit ungültiger Eingabe

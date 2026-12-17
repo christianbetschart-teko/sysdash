@@ -133,6 +133,7 @@ Vercel verwendet das Docker-Image nicht, sondern Serverless Functions. Der Job `
 |---|---|---|
 | Unit | Vitest (`npm test`) | Reine Funktionen in `lib/` und die Route `POST /api/systems`, ohne Server und Netzwerk |
 | E2E | Playwright (`npm run test:e2e`) | Dashboard und Login im echten Browser gegen den Production-Build |
+| Barrierefreiheit | axe-core in Playwright (`e2e/a11y.spec.ts`) | Dashboard und Login bei 1440 und 375 px, Tastatur-Fokus nach «Aktualisieren» |
 
 | Entscheidung | Begründung |
 |---|---|
@@ -158,12 +159,14 @@ Vercel verwendet das Docker-Image nicht, sondern Serverless Functions. Der Job `
 
 - Status immer mit **Icon und Wort** (✓ OK, ! Warnung, ✕ Kritisch), kritische Kacheln zusätzlich mit Ring
 - Native `<button>`-Elemente, sichtbarer Fokus (`focus-visible:ring`), Labels für alle Eingaben, `aria-live` für Zähler und Ladezustände, Landmarks und Überschriften-Hierarchie
-- Lighthouse Accessibility: 100 (Nachweis in `docs/`)
+- `aria-disabled` statt `disabled` beim Button «Aktualisieren», damit der Tastatur-Fokus beim Laden nicht verloren geht
+- Lighthouse Accessibility: 100 (Nachweis in `docs/`), zusätzlich axe-core in der Pipeline
 
 ## 9. Wichtige Entscheidungen
 
 | Entscheidung | Begründung |
 |---|---|
+| `<Suspense>` um die ÖV-Abfahrten | Der Server schickt die Seite sofort und die Abfahrten, sobald die Quelle antwortet. Eine langsame Quelle bremst nicht mehr das ganze Dashboard |
 | `export const dynamic = "force-dynamic"` in `page.tsx` | Live-Dashboard mit ÖV-Daten und Suchparametern. Ohne diese Zeile versucht Next.js die Seite beim Build statisch vorzurendern, und `npm run build` bricht ab. |
 | Kein `useMemo` | Bei wenigen Kacheln kostet Filtern und Sortieren Mikrosekunden. Erst messen, dann optimieren. |
 | Stabile `key={s.id}` statt Index | Beim Filtern, Sortieren und Hinzufügen verschieben sich Indizes. |

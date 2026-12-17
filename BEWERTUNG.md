@@ -55,7 +55,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 
 | Kriterium | Status | Umsetzung | Überprüfung | Offen |
 |---|:-:|---|---|---|
-| Lighthouse Accessibility ≥ 90 | ✅ | – | **100**, Screenshot `docs/lighthouse-accessibility.png` (01.12.2026) | – |
+| Lighthouse Accessibility ≥ 90 | ✅ | – | **100**, Screenshot `docs/lighthouse-accessibility.png`, erneut gemessen am 17.12.2026 (siehe README, «Qualität»), axe-core ohne Verstoss | – |
 | Kontrast ≥ 4.5 : 1 | ✅ | Design-Tokens in `app/globals.css` | alle Farbpaare nachgerechnet, kleinster Wert 4.98 : 1 (siehe `TECHNIK.md`) | – |
 | Status nicht nur über Farbe | ✅ | Badge mit Icon und Wort (✓ OK, ! Warnung, ✕ Kritisch), Quellenstatus als Text | Wort und Icon sind auch ohne Farbe lesbar | – |
 | Konsistentes Design-System | ✅ | Farb-Tokens als einzige Farbquelle, einheitliche Kachel, Abstände und Typo-Stufen | Code-Review: keine festen Farbwerte in Komponenten | – |
@@ -81,7 +81,7 @@ Legende: ✅ erfüllt und überprüft, 🟡 teilweise erfüllt, ❌ nicht erfül
 - Lighthouse Accessibility 100
 - Generisches `sortBy<T>` mit mehreren Kriterien
 - Filter und Sortierung in der URL
-- 34 Unit-Tests (Vitest) und 2 E2E-Tests (Playwright), verbindlich in der Pipeline
+- 34 Unit-Tests (Vitest) und 7 E2E-Tests (Playwright, 5 davon für Barrierefreiheit mit axe-core), verbindlich in der Pipeline
 - Automatische Auslieferung auf Vercel nach grünen Prüfungen
 - Dependabot alerts aktiv, `npm audit` ohne Befund
 - Kundenwunsch Tag 5 bewusst hinterfragt (Begründung in `TECHNIK.md`, Abschnitt 9)

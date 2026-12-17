@@ -118,6 +118,36 @@ Ergebnis im Tab **Actions** des Repos.
 - **Health-Check:** `/api/health` (Status und laufender Commit)
 - **Einschränkung:** Selbst erfasste Systeme werden nicht gespeichert (keine Datenbank)
 
+## Qualität
+
+Gemessen am 17.12.2026 mit dem Production-Build (`npm run build`, `npm run start`), Chrome im Inkognito-Fenster, Lighthouse Desktop.
+
+| Messwert | Vorher | Nachher |
+|---|---|---|
+| Lighthouse Performance | 100 | 100 |
+| Lighthouse Accessibility | 100 | 100 |
+| LCP (grösstes Element sichtbar) | 0.2 s | 0.2 s |
+| CLS (Layout-Verschiebung, Ziel höchstens 0.1) | 0 | 0 |
+| Speed Index | 0.4 s | 0.2 s |
+| Erste Antwort des Servers, Median aus 5 Messungen | 0.076 s | 0.024 s |
+| Erste Antwort bei absichtlich 2 s langsamer ÖV-Quelle | 2.01 s | 0.01 s |
+| axe-core, Dashboard bei 375 px Breite | 1 Verstoss | 0 Verstösse |
+
+Die letzten zwei Zeilen stammen aus einer separaten Testumgebung mit simulierten Datenquellen. Lighthouse stand schon vorher auf 100, die Befunde kommen darum aus der Servermessung, aus axe-core und aus dem Tastatur-Durchgang.
+
+**Behobene Befunde**
+
+| Bereich | Befund | Änderung und Grund |
+|---|---|---|
+| Performance | Die ganze Seite wartete auf die ÖV-Abfahrten, bei einer langsamen Quelle blieb der Bildschirm leer | `<Suspense>` in `app/page.tsx`: Die Seite wird sofort geschickt, die Abfahrten folgen. `TransportSkeleton` reserviert den Platz, damit nichts verrutscht (CLS) |
+| A11y | Die ÖV-Tabelle liess sich auf schmalen Bildschirmen nicht mit der Tastatur scrollen (axe: `scrollable-region-focusable`) | Der Bereich ist fokussierbar und beschriftet (`tabIndex`, `role="region"`) |
+| A11y | Nach «Aktualisieren» ging der Tastatur-Fokus verloren, weil der Button `disabled` wurde | `aria-disabled` in `RefreshButton.tsx`, der Fokus bleibt auf dem Button |
+| A11y | Drei Buttons hiessen für Screenreader gleich («Aktualisieren») | Der Name enthält zusätzlich die Quelle, z. B. «Aktualisieren: Wetter Luzern» |
+
+**Tastatur-Durchgang (Dashboard):** Alle Bedienelemente sind mit Tab erreichbar, in der Reihenfolge der Anzeige und mit sichtbarem Fokus. Befund war der verlorene Fokus nach «Aktualisieren», er ist behoben.
+
+`e2e/a11y.spec.ts` prüft Dashboard und Login (1440 und 375 px) mit axe-core sowie den Fokus nach «Aktualisieren». Der Test läuft in der Pipeline mit.
+
 ## Bedienung
 
 | Element | Funktion |
