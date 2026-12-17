@@ -110,7 +110,7 @@ Ergebnis im Tab **Actions** des Repos.
 
 ## Betrieb
 
-- **Live:** URL folgt nach dem ersten Deploy
+- **Live:** https://sysdash-betschart.vercel.app
 - **Deploy:** automatisch über GitHub Actions (`.github/workflows/ci-cd.yml`), nur wenn Lint, Typecheck, Audit, Build und Docker-Test grün sind. Die Git-Automatik von Vercel ist abgeschaltet (`vercel.json`).
 - **Benötigte Variablen:** siehe `.env.example` (Werte liegen bei Vercel, nicht im Repo)
 - **Health-Check:** `/api/health` (Status und laufender Commit)
