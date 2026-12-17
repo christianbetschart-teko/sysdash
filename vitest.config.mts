@@ -7,8 +7,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
   },
   test: {
-    environment: "node", // pure functions only, no browser needed
-    include: ["**/*.test.ts"],
+    environment: "node", // component tests (*.test.tsx) switch to jsdom in their first line
+    include: ["**/*.test.{ts,tsx}"],
     exclude: ["node_modules/**", ".next/**", ".vercel/**"],
   },
 });
